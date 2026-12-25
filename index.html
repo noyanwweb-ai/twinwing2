@@ -512,14 +512,26 @@ const push=()=>{if(!DB)return;const r=mineRow(),j=JSON.stringify(r);if(j==last)r
 const h0=V[0];V[0]=()=>h0()+`<h1>Рейтинг пилотов</h1><div id="rt">${table()}</div>`;
 const p0=V[4];V[4]=()=>`<div class="c">${S.vk?`<div class="r">${/^https:/.test(S.vk.ava)?`<img class="ava" src="${esc(S.vk.ava)}" alt="">`:""}<b>${esc(S.name)}</b><button class="g" onclick="vkOut()">Выйти</button></div>`:`<button class="vk" onclick="vkIn()">Войти через VK ID</button><div id="vkerr" class="o"></div>`}</div>`+p0();
 const sdk=()=>window.VKIDSDK?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/@vkid/sdk@2.6.2/dist-sdk/umd/index.js";e.onload=ok;e.onerror=no;document.head.append(e)});
-window.vkIn=async()=>{const err=t=>{if($("vkerr"))$("vkerr").textContent=t};
-if(location.protocol!="https:")return err("Вход работает только на сайте с адресом https://");
-try{await sdk();const K=window.VKIDSDK;
-K.Config.init({app:APP,redirectUrl:"https://noyanwweb-ai.github.io/twinwing2/",responseMode:K.ConfigResponseMode.Callback,source:K.ConfigSource.LOWCODE,scope:""});
-const a=await K.Auth.login(),t=await K.Auth.exchangeCode(a.code,a.device_id),{user:u}=await K.Auth.userInfo(t.access_token);
+const URI="https://noyanwweb-ai.github.io/twinwing2/";
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const vkErr=t=>{if($("vkerr"))$("vkerr").textContent=t};
+const vkInit=(K,p)=>K.Config.init({app:APP,redirectUrl:URI,mode:K.ConfigAuthMode.Redirect,source:K.ConfigSource.LOWCODE,scope:"",state:p.s,codeVerifier:p.v});
+window.vkIn=async()=>{
+if(location.protocol!="https:")return vkErr("Вход работает только на сайте с адресом https://");
+try{await sdk();const K=window.VKIDSDK,p={s:rnd(),v:rnd()};
+localStorage.setItem("vkpkce",JSON.stringify(p));vkInit(K,p);await K.Auth.login()}
+catch(e){vkErr("Не получилось открыть вход VK ID")}};
+const vkFinish=async()=>{const q=new URLSearchParams(location.search),code=q.get("code"),dev=q.get("device_id");
+if(!code||!dev)return;
+try{const p=JSON.parse(localStorage.getItem("vkpkce")||"null");
+if(!p||p.s!=q.get("state"))throw 0;
+localStorage.removeItem("vkpkce");history.replaceState(null,"",location.pathname);
+await sdk();const K=window.VKIDSDK;vkInit(K,p);
+const t=await K.Auth.exchangeCode(code,dev),{user:u}=await K.Auth.userInfo(t.access_token);
 if(DB)DB.doc("rating/"+key()).delete().catch(()=>{});
 S.vk={id:u.user_id,ava:u.avatar||""};S.name=(u.first_name+" "+u.last_name).trim();set()}
-catch(e){err("Не получилось войти. В настройках VK ID должен быть этот redirect URL: https://noyanwweb-ai.github.io/twinwing2/")}};
+catch(e){vkErr("Не получилось войти, попробуй ещё раз")}};
+setTimeout(vkFinish,0);
 window.vkOut=()=>{delete S.vk;S.name="Пилот";last="";set()};
 const set9=set;set=(...a)=>{set9(...a);push();paint()};
 let tries=0;const link=()=>{if(!DB){if(++tries<20)setTimeout(link,500);return}push();DB.collection("rating").onSnapshot(q=>{ALL=q.docs.map(d=>d.data());paint()})};link();
