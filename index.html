@@ -512,14 +512,26 @@ const push=()=>{if(!DB)return;const r=mineRow(),j=JSON.stringify(r);if(j==last)r
 const h0=V[0];V[0]=()=>h0()+`<h1>Рейтинг пилотов</h1><div id="rt">${table()}</div>`;
 const p0=V[4];V[4]=()=>`<div class="c">${S.vk?`<div class="r">${/^https:/.test(S.vk.ava)?`<img class="ava" src="${esc(S.vk.ava)}" alt="">`:""}<b>${esc(S.name)}</b><button class="g" onclick="vkOut()">Выйти</button></div>`:`<button class="vk" onclick="vkIn()">Войти через VK ID</button><div id="vkerr" class="o"></div>`}</div>`+p0();
 const sdk=()=>window.VKIDSDK?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/@vkid/sdk@2.6.2/dist-sdk/umd/index.js";e.onload=ok;e.onerror=no;document.head.append(e)});
-window.vkIn=async()=>{const err=t=>{if($("vkerr"))$("vkerr").textContent=t};
-if(location.protocol!="https:")return err("Вход работает только на сайте с адресом https://");
-try{await sdk();const K=window.VKIDSDK;
-K.Config.init({app:APP,redirectUrl:"https://noyanwweb-ai.github.io/twinwing2/",responseMode:K.ConfigResponseMode.Callback,source:K.ConfigSource.LOWCODE,scope:""});
-const a=await K.Auth.login(),t=await K.Auth.exchangeCode(a.code,a.device_id),{user:u}=await K.Auth.userInfo(t.access_token);
+const URI="https://noyanwweb-ai.github.io/twinwing2/";
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const vkErr=t=>{if($("vkerr"))$("vkerr").textContent=t};
+const vkInit=(K,p)=>K.Config.init({app:APP,redirectUrl:URI,mode:K.ConfigAuthMode.Redirect,source:K.ConfigSource.LOWCODE,scope:"",state:p.s,codeVerifier:p.v});
+window.vkIn=async()=>{
+if(location.protocol!="https:")return vkErr("Вход работает только на сайте с адресом https://");
+try{await sdk();const K=window.VKIDSDK,p={s:rnd(),v:rnd()};
+localStorage.setItem("vkpkce",JSON.stringify(p));vkInit(K,p);await K.Auth.login()}
+catch(e){vkErr("Не получилось открыть вход VK ID")}};
+const vkFinish=async()=>{const q=new URLSearchParams(location.search),code=q.get("code"),dev=q.get("device_id");
+if(!code||!dev)return;
+try{const p=JSON.parse(localStorage.getItem("vkpkce")||"null");
+if(!p||p.s!=q.get("state"))throw 0;
+localStorage.removeItem("vkpkce");history.replaceState(null,"",location.pathname);
+await sdk();const K=window.VKIDSDK;vkInit(K,p);
+const t=await K.Auth.exchangeCode(code,dev),{user:u}=await K.Auth.userInfo(t.access_token);
 if(DB)DB.doc("rating/"+key()).delete().catch(()=>{});
 S.vk={id:u.user_id,ava:u.avatar||""};S.name=(u.first_name+" "+u.last_name).trim();set()}
-catch(e){err("Не получилось войти. В настройках VK ID должен быть этот redirect URL: https://noyanwweb-ai.github.io/twinwing2/")}};
+catch(e){vkErr("Не получилось войти, попробуй ещё раз")}};
+setTimeout(vkFinish,0);
 window.vkOut=()=>{delete S.vk;S.name="Пилот";last="";set()};
 const set9=set;set=(...a)=>{set9(...a);push();paint()};
 let tries=0;const link=()=>{if(!DB){if(++tries<20)setTimeout(link,500);return}push();DB.collection("rating").onSnapshot(q=>{ALL=q.docs.map(d=>d.data());paint()})};link();
@@ -791,53 +803,5 @@ v.addEventListener("touchmove",e=>{if(x==null)return;dx=e.touches[0].clientX-x;c
 v.addEventListener("touchend",()=>{if(x==null)return;const t=side&&Math.abs(dx)>70?O[O.indexOf(tab)+(dx<0?1:-1)]:undefined;reset();if(t!==undefined)go(t)});
 v.addEventListener("touchcancel",reset);
 })();
-</script>
-<style>
-/* телефоны: ничего не вылезает за экран, карточки во всю ширину */
-#v>*,#v .r>*,#v .grid>*,#v .kp>*,#v .clk>*{min-width:0;max-width:100%}
-#v .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#v .kp{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:699px){
-#v .c.tk .big{font-size:clamp(26px,9.5vw,52px)!important}
-#v .c.tk .d{min-width:24px}
-#v .kp b{font-size:clamp(22px,7.5vw,40px);overflow-wrap:anywhere}
-}
-@media(min-width:700px) and (max-width:999px){#v>.c,#v>.tk{grid-column:1/-1!important}#v .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}}
-</style>
-<style>
-/* удостоверение пилота и тренажёр посадки */
-#lic{display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:center;padding:18px;margin:8px 0 14px;border-radius:20px;background:radial-gradient(120% 140% at 100% 0,#ff6a1338,#0000 55%),#11151d;border:1px solid #ffffff1f}
-#lic .ring{width:86px;height:86px;border-radius:50%;display:grid;place-content:center;background:conic-gradient(#ff6a13 calc(var(--p)*1%),#2a303c 0)}
-#lic .ring b{width:70px;height:70px;border-radius:50%;background:#11151d;display:grid;place-content:center;font-size:20px;color:#fff}
-#lic h2{margin:0;font-size:30px!important;line-height:1.05;overflow-wrap:anywhere}
-#lic p{margin:4px 0 0;color:var(--m)}
-#lic .rw{grid-column:1/-1;height:4px;background:repeating-linear-gradient(90deg,#ff6a13 0 16px,#0000 16px 28px)}
-#sky{position:relative;height:190px;margin:12px 0;overflow:hidden;border-radius:14px;background:linear-gradient(#0d2144,#3b2a3a 80%,#222 80%)}
-#sky:after{content:"";position:absolute;left:0;right:0;bottom:18px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 22px,#0000 22px 40px)}
-#jt{position:absolute;left:42%;top:0;font-size:40px}
-#thr{width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-</style>
-<script>
-(()=>{
-const home=V[0];
-V[0]=()=>{const r=rank(),h=hrs(),n=R[r+1],p=n?Math.min(100,Math.round((h-R[r][1])/(n[1]-R[r][1])*100)):100;
-const best=S.best?`Рекорд тренажёра: ${S.best} фут/мин`:"Тренажёр ещё не пройден";
-return `<div id="lic"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h2>${esc(S.name)}</h2><p>${R[r][0]}</p><p>${n?`До ${n[0]} ещё ${hm(Math.max(0,Math.round((n[1]-h)*60)))}`:"Высшее звание"}</p></div><div class="rw"></div></div>`
-+home()+`<div class="c"><b>Тренажёр посадки</b><p class="m">Нажми «Старт», потом удерживай кнопку тяги, чтобы смягчить касание.</p><div id="sky"><span id="jt">✈️</span></div><div id="res">${best}</div><button id="thr" onpointerdown="simDown()" onpointerup="simUp()" onpointercancel="simUp()" onpointerleave="simUp()">Старт</button></div>`};
-let on=false,up=false;
-window.simUp=()=>{up=false};
-window.simDown=()=>{up=true;if(on)return;const j=$("jt"),b=$("thr");if(!j)return;on=true;b.textContent="Тяга (удерживай)";$("res").textContent="Снижаемся…";
-let y=0,v=25,t=performance.now();
-const step=now=>{if(!j.isConnected){on=false;return}
-const d=Math.min(.05,(now-t)/1000);t=now;v+=(up?-55:30)*d;v=Math.max(-20,Math.min(110,v));y=Math.max(0,y+v*d);
-j.style.top=Math.min(y,130)+"px";
-if(y<130)return requestAnimationFrame(step);
-on=false;const f=Math.max(30,Math.round(v*8));
-const txt=f<=180?"Идеальная посадка":f<=350?"Нормально":f<=600?"Жёстковато":"Очень жёсткая посадка";
-if(!S.best||f<S.best){S.best=f;try{localStorage.tw=JSON.stringify(S)}catch(e){}}
-$("res").textContent=`${txt}: ${f} фут/мин. Рекорд: ${S.best}`;b.textContent="Ещё раз";navigator.vibrate?.(f<=350?40:[80,60,80])};
-requestAnimationFrame(step)};
-document.addEventListener("click",e=>{if(e.target.closest("button"))navigator.vibrate?.(12)});
-draw()})();
 </script>
 </body></html>
