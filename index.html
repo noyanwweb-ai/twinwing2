@@ -525,7 +525,7 @@ const p0=V[4];V[4]=()=>`<div class="c">${S.vk?`<div class="r">${/^https:/.test(S
 const sdk=()=>window.VKIDSDK?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/@vkid/sdk@2.6.2/dist-sdk/umd/index.js";e.onload=ok;e.onerror=no;document.head.append(e)});
 if(!S.vk&&location.protocol=="https:")sdk().catch(()=>{});
 window.vkIn=async()=>{const err=t=>{if($("vkerr"))$("vkerr").textContent=t};
-if(location.protocol!="https:")return err("Вход работает только на сайте с адресом https://");
+if(location.protocol!="https:"){location.href="https://noyanwweb-ai.github.io/twinwing2/";return}
 try{await sdk();const K=window.VKIDSDK;
 K.Config.init({app:APP,redirectUrl:"https://noyanwweb-ai.github.io/twinwing2/",responseMode:K.ConfigResponseMode.Callback,source:K.ConfigSource.LOWCODE,scope:""});
 const a=await K.Auth.login(),t=await K.Auth.exchangeCode(a.code,a.device_id),{user:u}=await K.Auth.userInfo(t.access_token);
