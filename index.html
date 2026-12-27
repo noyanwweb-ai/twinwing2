@@ -376,11 +376,12 @@ draw();
 let BUSY={},DB=null,seen="";
 S.cid=S.cid||"c"+Math.random().toString(36).slice(2,12);delete S.pref;
 try{localStorage.tw=JSON.stringify(S)}catch(e){}
-const DAY=432e5,busyBy=r=>{const b=BUSY[r];return b&&b.v==2&&b.cid&&b.cid!=S.cid&&Date.now()-b.at<DAY?b:null};
+const DAY=432e5,busyBy=r=>{const b=BUSY[r];return b&&b.v==2&&b.cid&&!own(b)&&Date.now()-b.at<DAY?b:null};
+function own(b){return b.cid==S.cid||!!(S.vk&&window.twGot&&(b.uid?b.uid==S.vk.id:b.name==S.name))}
 const why0=why;why=(a,f)=>{const b=busyBy(a[0]);return b?esc("занят: "+b.name+", "+b.no):why0(a,f)};
 const mine=()=>S.act&&S.act.reg!==""&&S.act.reg!=null?F[S.act.reg][0]:null;
-function release(){if(!DB)return;for(const r in BUSY)if(BUSY[r].cid==S.cid&&r!=mine()){delete BUSY[r];DB.doc("busy/"+r).delete().catch(()=>{})}}
-async function claim(r){if(!DB)return"";try{const ref=DB.doc("busy/"+r),l=await ref.acquire({holder:S.cid,ttlMs:5000});if(!l.acquired)return"Борт только что заняли";const s=await ref.get(),b=s.exists&&s.data();if(b&&b.v==2&&b.cid&&b.cid!=S.cid&&Date.now()-b.at<DAY)return"Борт уже занят";const d={cid:S.cid,name:S.name,no:S.act.no,at:S.act.at,v:2};await ref.set(d);BUSY[r]=d;return""}catch(e){return"Не получилось занять борт. Нужен доступ на запись и интернет."}}
+function release(){if(!DB)return;for(const r in BUSY)if(own(BUSY[r])&&r!=mine()){delete BUSY[r];DB.doc("busy/"+r).delete().catch(()=>fx("Борт не освободился","База не дала удалить запись. Напишите админу."))}}
+async function claim(r){if(!DB)return"";try{const ref=DB.doc("busy/"+r),l=await ref.acquire({holder:S.cid,ttlMs:5000});if(!l.acquired)return"Борт только что заняли";const s=await ref.get(),b=s.exists&&s.data();if(b&&b.v==2&&b.cid&&!own(b)&&Date.now()-b.at<DAY)return"Борт уже занят";const d={cid:S.cid,uid:S.vk?.id||"",name:S.name,no:S.act.no,at:S.act.at,v:2};await ref.set(d);BUSY[r]=d;return""}catch(e){return"Не получилось занять борт. Нужен доступ на запись и интернет."}}
 let lock=false;
 async function pick(i){if(lock||!S.act)return;lock=true;const act=S.act;act.at=Date.now();fx("Занимаю борт","Секунду…");let tm;const err=await Promise.race([claim(F[i][0]),new Promise(r=>tm=setTimeout(()=>r("slow"),6000))]);clearTimeout(tm);lock=false;
 if(err=="slow")fx("Сервер не отвечает","Борт выбран на телефоне. На табло он может не появиться.");else if(err)return fx("Не вышло",err);if(S.act!==act){release();return}act.reg=String(i);delete act.pax;set();release()}
@@ -391,7 +392,7 @@ async function number(){if(S.num||S.name!="Пилот")return;try{const q=await 
 for(let k=n+1;k<n+20;k++){const ref=DB.doc("pilots/n"+k),l=await ref.acquire({holder:S.cid,ttlMs:5000});if(!l.acquired)continue;const d=await ref.get();if(d.exists&&d.data().cid)continue;await ref.set({cid:S.cid});return named(k)}}catch(e){}}
 function named(k){S.num=k;if(S.name=="Пилот"){S.name="Пилот "+k;set()}}
 const ph9=phase;phase=d=>{ph9(d);const r=mine();if(DB&&r&&BUSY[r]?.cid==S.cid){BUSY[r]={...BUSY[r],ph:S.act.ph};DB.doc("busy/"+r).update({ph:S.act.ph}).catch(()=>{})}};
-(async()=>{for(;;){try{DB=await window.claude?.use("db");break}catch(e){window.DBERR=e&&(e.code||e.message)||"ошибка загрузки";if($("brd"))$("brd").innerHTML=board();await new Promise(r=>setTimeout(r,5000))}}if(!DB)return;number();if($("brd"))$("brd").innerHTML=board();DB.collection("busy").onSnapshot(q=>{BUSY={};q.docs.forEach(d=>BUSY[d.id]=d.data());if(!q.metadata.fromCache&&!window.twSynced){window.twSynced=1;const m2=mine();if(m2&&(!BUSY[m2]||BUSY[m2].v!=2)&&Date.now()-S.act.at<DAY)claim(m2).then(()=>{if($("brd"))$("brd").innerHTML=board()})}const j=JSON.stringify(BUSY);if(j==seen)return;seen=j;const m=mine();if(m&&busyBy(m)){S.act.reg="";set();return}if(!q.metadata.fromCache&&!S.vk)release();if(tab==2||tab==3)redraw();if($("brd"))$("brd").innerHTML=board()},()=>{})})();
+(async()=>{for(;;){try{DB=await window.claude?.use("db");break}catch(e){window.DBERR=e&&(e.code||e.message)||"ошибка загрузки";if($("brd"))$("brd").innerHTML=board();await new Promise(r=>setTimeout(r,5000))}}if(!DB)return;number();if($("brd"))$("brd").innerHTML=board();DB.collection("busy").onSnapshot(q=>{BUSY={};q.docs.forEach(d=>BUSY[d.id]=d.data());if(!q.metadata.fromCache&&!window.twSynced){window.twSynced=1;const m2=mine();if(m2&&(!BUSY[m2]||BUSY[m2].v!=2)&&Date.now()-S.act.at<DAY)claim(m2).then(()=>{if($("brd"))$("brd").innerHTML=board()})}const j=JSON.stringify(BUSY);if(j==seen)return;seen=j;const m=mine();if(m&&busyBy(m)){S.act.reg="";set();return}if(!q.metadata.fromCache&&(!S.vk||window.twGot))release();if(tab==2||tab==3)redraw();if($("brd"))$("brd").innerHTML=board()},()=>{})})();
 draw();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -614,7 +615,7 @@ const isAdmin=()=>String(S.vk?.id)===ADMIN,me=()=>S.vk?"vk"+S.vk.id:S.cid;
 const role=id=>id=="vk"+ADMIN?"owner":C.roles[id]?.r||"",myRole=()=>S.vk?role(me()):"",isStaff=()=>!!myRole();
 const RN={owner:"Главный админ",admin:"Админ",mod:"Модератор","":"Пилот"};
 const paid=x=>x.paid??(x.s==0?0:x.pts||0);
-const C={reports:{},bans:{},ground:{},tech:{},news:{},rating:{},roles:{}};
+const C={reports:{},bans:{},ground:{},tech:{},news:{},rating:{},roles:{},lic:{}};
 try{C.bans=JSON.parse(localStorage.tw_bans)||{}}catch(e){}
 const put=(k,v)=>{try{localStorage[k]=v}catch(e){toast("Память телефона заполнена","Фото не сохранено на устройстве")}};
 const toast=(t,s="")=>{const e=$("fx");e.innerHTML=`<h1>${esc(t)}</h1><p class="m">${esc(s)}</p>`;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",3200)};
@@ -737,9 +738,27 @@ const gate=()=>{let e=$("banned");const b=C.bans[me()]||(!window.twBansSeen&&loc
 const draw0=draw;draw=()=>{S.adm=isAdmin();draw0();const v=$("v");
 v.querySelectorAll('button[onclick*="S.adm"]').forEach(b=>b.remove());
 if(tab==0&&C.news.main?.text)v.insertAdjacentHTML("afterbegin",`<div class="c cc"><b>Объявление компании</b><p>${esc(C.news.main.text)}</p></div>`);
-if(tab==4&&!v.querySelector(".ring"))v.insertAdjacentHTML("afterbegin",(isStaff()?btn("admin","Отчёты",isAdmin()?"Админ-панель":"Проверка отчётов","wide"):"")+btn("pilot",me(),"<b>Моя лётная книжка</b><br><small>Налёт, отчёты и фото</small>"));
+if(tab==4&&!v.querySelector(".ring"))v.insertAdjacentHTML("afterbegin",(isStaff()?btn("admin","Отчёты",isAdmin()?"Админ-панель":"Проверка отчётов","wide"):"")+btn("pilot",me(),"<b>Моя лётная книжка</b><br><small>Налёт, отчёты и фото</small>")+btn("lic",me(),"<b>Моя лицензия</b>","wide")+btn("cert","tw","Сертификат авиакомпании","wide"));
 gate()};
 
+/* лицензии */
+const Q=[["Когда начисляются баллы за рейс?",["После проверки отчёта","Сразу после отправки"],0],
+["Какая посадка даёт больше баллов?",["300 фут/мин","60 фут/мин"],1],
+["Что приложить к отчёту?",["Ничего не нужно","Скриншот полёта"],1],
+["Рейс отменился. Что делать с бортом?",["Отменить рейс в приложении","Оставить за собой"],0],
+["Эта лицензия действует…",["в настоящей авиации","только в TwinWing и симуляторе"],1]];
+let qi=0,qe="";
+const sheetCard=(title,rows,foot)=>`<div class="c" style="border:2px solid #ff6a13!important;background:#111!important;color:#fff;text-align:center"><b style="color:#ff6a13;font-size:22px">${title}</b>${rows.map(([a,b])=>`<p style="margin:10px 0"><small style="opacity:.7">${a}</small><br><b>${esc(b)}</b></p>`).join("")}<small style="opacity:.7">${foot}</small></div>`;
+const licCard=(l,extra=[])=>sheetCard("TwinWing Pilot License",[["Пилот",l.name],["Номер",l.num],...extra,["Выдана",date(l.at)]],"Виртуальная авиация. Только для симулятора.");
+V_.lic=()=>{if(!S.vk)return"<p>Войдите через VK ID.</p>";const l=C.lic[me()];
+if(l?.off)return`<h1>Лицензия отозвана</h1><p class="m">Напишите админу.</p>`;
+if(l)return licCard(l,[["Ранг",R[rank()][0]],["Допуск",rank()<2?"все борты, кроме C Class":"все борты"]]);
+const q=Q[qi];return`<h1>Тест на лицензию</h1><p class="m">Вопрос ${qi+1} из ${Q.length}</p><div class="c"><b>${q[0]}</b>${q[1].map((t,i)=>btn("ans",i,t,"wide")).join("")}<p class="o">${qe}</p></div>`};
+V_.cert=()=>sheetCard("Сертификат эксплуатанта",[["Авиакомпания","TwinWing Airlines"],["Хаб","Франкфурт (FRA)"],["Флот",F.length+" бортов"],["Девиз","Fly Higher. Together."]],"Виртуальная авиакомпания. Не является настоящим разрешением на полёты.");
+Object.assign(act,{
+ans(v){if(+v!=Q[qi][2]){qe="Неверно, попробуйте ещё раз";return show()}qe="";if(++qi<Q.length)return show();qi=0;set_("lic",me(),{name:S.name,num:"TW-"+String(S.vk.id).slice(-5),at:Date.now()});show()},
+licoff(id){const l=C.lic[id];if(isAdmin()&&l){set_("lic",id,{...l,off:!l.off});show()}}});
+const vp=V_.pilot;V_.pilot=id=>{const l=C.lic[id];return vp(id)+(l?(l.off?`<p class="o">Лицензия отозвана</p>`:licCard(l))+(isAdmin()?btn("licoff",id,l.off?"Вернуть лицензию":"Отозвать лицензию","g"):""):"")};
 let n=0;(function link(){if(!DB){if(++n<30)setTimeout(link,500);return}
 for(const k in C)DB.collection(k).onSnapshot(q=>{if(k=="bans"&&q.metadata.fromCache&&!q.docs.length)return;
 C[k]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
@@ -1958,7 +1977,7 @@ const R9=[[1,"Европа"],[0,"Восток и Африка"],[2,"Америк
 const leg=(f,t,c)=>`<div class="go ${c} ${S.act?"no":""}" role="button" tabindex="0" data-take="${f.no}">${t}<span>${f.no}</span></div>`;
 function grid(){const e=$("dg");if(!e)return;const fav=S.fav||[];
 e.innerHTML=R9.filter(([i])=>g==0||g==5||R9[g-1][0]==i).map(([i,name])=>{const l=D.filter(f=>!f.back&&f.g==i).map(f=>[f,D.find(x=>x.back&&x.k==f.k)]).filter(([f,b])=>(g!=5||fav.includes(f.no))&&(!len9||(len9==1?est(f)<180:len9==2?est(f)>=180&&est(f)<360:est(f)>=360))&&`${f.c} ${f.k} ${f.no} ${b.no}`.toLowerCase().includes(q9.toLowerCase()));
-return l.length?`<h3>${name} · ${l.length}</h3>`+l.map(([f,b])=>`<div class="cd"><div class="top"><div><b>${f.c}</b><br><small>${hm(est(f))}</small><small>${f.n} NM</small>${cities().has(f.k)?"<small>✓ был</small>":""}</div><span class="st8" role="button" aria-label="В избранное" data-fav="${f.no}">${fav.includes(f.no)?"★":"☆"}</span></div><div class="ln"><span>FRA</span><svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M2 36Q50 -8 98 36" fill="none" stroke="#ff6a13" stroke-width="1.6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><text x="50" y="20" text-anchor="middle" font-size="15" fill="#fff">✈&#xFE0E;</text></svg><span>${f.k}</span></div><div class="cut"></div><div class="two">${leg(f,"Туда →","")}${leg(b,"← Обратно","back")}</div></div>`).join(""):""}).join("")||"<p>Ничего не найдено.</p>"}
+return l.length?`<h3>${name} · ${l.length}</h3>`+l.map(([f,b])=>`<div class="cd"><div class="top"><div><b>${f.c}</b><br><small>${hm(est(f))}</small><small>${f.n} NM</small>${cities().has(f.k)?"<small>✓ был</small>":""}</div><span class="st8" role="button" aria-label="В избранное" data-fav="${f.no}">${fav.includes(f.no)?"★":"☆"}</span></div><div class="ln"><span>FRA</span><i class="arcw"><svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M2 36Q50 -8 98 36" fill="none" stroke="#ff6a13" stroke-width="1.6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg><b>✈&#xFE0E;</b></i><span>${f.k}</span></div><div class="cut"></div><div class="two">${leg(f,"Туда →","")}${leg(b,"← Обратно","back")}</div></div>`).join(""):""}).join("")||"<p>Ничего не найдено.</p>"}
 function paint(){const e=$("dx");if(!e)return;const chips=(a,cur,key)=>`<div class="sc">${a.map((n,i)=>`<span class="ch9 ${cur==i?"on":""}" role="button" data-${key}="${i}">${n}</span>`).join("")}</div>`;
 e.innerHTML=`<div class="hd9"><small>Франкфурт · хаб</small>Рейсы</div><input id="dq" placeholder="Город, код или номер рейса" value="${esc(q9)}">${chips(["Все","Европа","Восток и Африка","Америка","Азия","★ Избранные"],g,"g")}${chips(["Любые","До 3 ч","3–6 ч","От 6 ч"],len9,"l")}${S.act?`<div class="cd">Сейчас взят рейс ${S.act.no}. Чтобы взять другой, сначала завершите или отмените его.</div>`:""}<div id="dg"></div>`;
 $("dq").oninput=ev=>{q9=ev.target.value;grid()};grid();
@@ -1966,4 +1985,7 @@ e.onclick=ev=>{const a=ev.target.closest("[data-take],[data-fav],[data-g],[data-
 if(d.take){if(!S.act)take(d.take)}else if(d.fav){star(d.fav);grid()}else{if(d.g!=null)g=+d.g;else len9=+d.l;paint()}}}
 V[1]=()=>{setTimeout(paint);return'<div id="dx"></div>'};draw()})();
 </script>
-</body></html>
+<style>.cd .ln .arcw{position:relative;flex:1;min-width:0;height:44px;display:block}
+.cd .ln .arcw svg{position:absolute;inset:0;width:100%;height:100%}
+.cd .ln .arcw b{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font:400 22px/1 sans-serif;color:#fff}
+@media(min-width:900px){#dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:14px;align-items:start}#dg>:not(.cd){grid-column:1/-1}}</style></body></html>
