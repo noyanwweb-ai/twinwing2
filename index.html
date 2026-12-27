@@ -1742,7 +1742,8 @@ function paint(){const e=$('planner');if(!e||!ready())return;const c=calc(),l=S.
  const html=`<div class="ofp-head wide2"><div class="ofp-top"><span>Оперативный план полёта</span><span>${f.no} · TWN ${num}</span></div>
  <div class="ofp-route"><div><b class="ofp-code">${from}</b><small>${fc}</small><em>${S.act.dep||'--:--'}</em></div><div class="ofp-mid"><span>${hm(min)}</span><i></i><span>${Math.round(c.d/1.852)} NM</span></div><div><b class="ofp-code">${to}</b><small>${tc}</small><em>${clock(S.act.dep,min)}</em></div></div>
  <div class="ofp-chips"><span>Борт <b>${c.p[0]}</b></span><span>Тип <b>${c.p[1]}</b></span><span>Эшелон <b>${course(H,ll(f.k))<180?'FL370':'FL360'}</b></span></div></div>
- <div class="tiles wide2">${[['Пассажиры',c.pax,`из ${c.s.s} мест · ${Math.round(c.pax/c.s.s*100)}%`],['Багаж',l.pcs,`мест · ${kg(c.bags)}`],['Груз',tn(c.cargo),'в отсеках'],['Топливо',tn(c.fuel),'залить в RFS']].map(([a,b,d])=>`<div><small>${a}</small><b>${b}</b><small>${d}</small></div>`).join('')}</div>
+ <div class="c wide2"><b>Ваше время вылета</b><input id="p_dep" type="time" value="${S.act.dep||''}" style="width:100%;min-height:48px;font-size:22px;margin-top:8px;color-scheme:dark"><small>Нажмите и выставьте сами. Прилёт посчитается.</small></div>
+  <div class="tiles wide2">${[['Пассажиры',c.pax,`из ${c.s.s} мест · ${Math.round(c.pax/c.s.s*100)}%`],['Багаж',l.pcs,`мест · ${kg(c.bags)}`],['Груз',tn(c.cargo),'в отсеках'],['Топливо',tn(c.fuel),'залить в RFS']].map(([a,b,d])=>`<div><small>${a}</small><b>${b}</b><small>${d}</small></div>`).join('')}</div>
  <div class="c wide2"><b>Салон</b>${seats(c)}<small>Оранжевые места заняты. Пассажиры: ${kg(c.pax*PW)}.</small></div>
  <div class="c"><b>Топливо</b><div class="stack-bar">${parts.map(p=>`<i style="flex:${Math.max(0,p[1])};background:${p[2]}" title="${p[0]}"></i>`).join('')}</div>${parts.map(p=>row(`<i class="dot" style="background:${p[2]}"></i>${p[0]}`,kg(p[1]))).join('')}${row('<b>Всего</b>',`<span class="o">${kg(c.fuel)}</span>`)}${row('Останется после посадки',kg(c.fuel-c.taxi-c.trip))}</div>
  <div class="c"><b>Веса</b>${meter('Без топлива (ZFW)',c.zfw,c.L[0])}${meter('Взлётный (TOW)',c.tow,c.s.m)}${meter('Посадочный (LDW)',c.ldw,c.L[1])}<p class="o" role="status">${c.bad||'✓ Все веса в пределах нормы'}</p></div>
@@ -1750,6 +1751,7 @@ function paint(){const e=$('planner');if(!e||!ready())return;const c=calc(),l=S.
  <div class="c"><b>Скорости и настройки</b>${speeds()}</div>
  <div class="c wide2"><b>Погода и ветер</b>${wxh(f.k)}${row('Ветер на эшелоне',!w?'не влияет':(w>0?'встречный ':'попутный ')+Math.abs(w)+' уз')}${row('Запасной аэродром',c.al[1]+' · '+Math.round(c.al[0]/1.852)+' NM')}<button class="g" id="p_copy">Скопировать план</button><small>Расчёт приблизительный, только для симулятора.</small></div>`;
  e.innerHTML=html;
+  $('p_dep').oninput=ev=>{S.act.dep=ev.target.value;save();const t=e.querySelectorAll('.ofp-route em');t[0].textContent=S.act.dep||'--:--';t[1].textContent=clock(S.act.dep,min)};
  $('p_copy').onclick=()=>{const t=text();(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('План скопирован'),()=>alert(t))}}
 const prev=V[2];V[2]=()=>{let h=prev();if(!ready())return h;const k=fl().k;
  setTimeout(()=>{paint();meteo(k).then(paint)});
