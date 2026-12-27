@@ -164,8 +164,8 @@ let tab=0,reg=4,open=false;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const hrs=()=>S.log.filter(x=>x.s==1).reduce((a,x)=>a+x.min,0)/60,rank=()=>R.filter(r=>hrs()>=r[1]).length-1;
 const est=f=>Math.round(f.n*1.852/840*60+30),hm=m=>Math.floor(m/60)+" ч "+m%60+" мин";
-const tooBig=(a,f)=>["A350-900","B777-300ER","787-9","A340-600"].includes(a[1])&&est(f)<360;
-let why=(a,f)=>tooBig(a,f)?"гигант: только рейсы от 6 часов":a[3]<f.n*1.852?"летит до "+a[3]+" км, нужно "+Math.round(f.n*1.852):a[2]=="C"&&rank()<2&&!S.adm&&!(a[1]=="A350-900"&&f.n*1.852>6100)?"с First Officer":"";
+const tooBig=(a,f)=>["A350-900","B777-300ER","787-9","A340-600"].includes(a[1])&&est(f)<300;
+let why=(a,f)=>tooBig(a,f)?"гигант: только рейсы от 5 часов":a[3]<f.n*1.852?"летит до "+a[3]+" км, нужно "+Math.round(f.n*1.852):a[2]=="C"&&rank()<2&&!S.adm&&!(a[1]=="A350-900"&&f.n*1.852>6100)?"с First Officer":"";
 const pass=(f,x)=>`<div class="c tk"><b class="o">${f.no}</b><div class="r"><div><div class="big">${flap(f.back?f.k:"FRA")}</div><small>${f.back?f.c:"Франкфурт"}</small></div><div class="d"><b>✈</b></div><div style="text-align:right"><div class="big">${flap(f.back?"FRA":f.k)}</div><small>${f.back?"Франкфурт":f.c}</small></div></div><div class="r"><small>${f.n} NM · ${hm(est(f))}</small>${x||""}</div></div>`;
 function go(t){tab=t;draw();scrollTo(0,0)}
 function set(){try{localStorage.tw=JSON.stringify(S)}catch(e){}draw()}
@@ -240,7 +240,7 @@ let WX={},q="",len=0;
 const ll=k=>AP.find(a=>a.k==k).ll,fl=()=>D.find(x=>x.no==S.act.no),kg=n=>Math.round(n).toLocaleString("ru")+" кг";
 const course=(a,b)=>{const d=(b[1]-a[1])*rad,p=a[0]*rad,r=b[0]*rad;return(Math.atan2(Math.sin(d)*Math.cos(r),Math.cos(p)*Math.sin(r)-Math.sin(p)*Math.cos(r)*Math.cos(d))/rad+360)%360};
 const sky2=c=>c==0?"ясно":c<4?"облачно":c<50?"туман":c<70?"дождь":c<80?"снег":c<95?"ливни":"гроза";
-const alt=k=>AP.filter(a=>a.k!=k&&a.k!="FRA").map(a=>[km(ll(k),a.ll),a.k]).sort((a,b)=>a[0]-b[0])[0];
+const alt=k=>AP.filter(a=>a.k!=k&&a.k!="FRA").map(a=>[Math.min(600,km(ll(k),a.ll)),a.k]).sort((a,b)=>a[0]-b[0])[0];
 function calc(){const f=fl(),a=S.act,p=F[a.reg],s=SP[p[1]],d=km(H,ll(f.k))*1.03,al=alt(f.k),
 pax=a.pax??Math.round(s.s*.8),head=WX[f.k]?.head??0,t=d/1.852/(s.v-head)+.25,
 trip=s.b*t+s.c,res=trip*.05+s.b*(al[0]/700+.25)+s.b*.5,taxi=s.b*.08,need=Math.ceil((trip+res+taxi)/100)*100,
@@ -335,7 +335,7 @@ const FL=[["b","D-AWTB","A320-200 · B Class","Такой же чёрный.","�
 V[3]=()=>`<h1>13 бортов. 1 хаб.</h1>`+FL.map(([k,r,t,q,d,p,d2,v])=>{const l=ok().filter(x=>x.reg==r);return`<article class="jet">${k?`<figure><img src="${IMG[k]}" alt="${r}"></figure>`:""}<div><h2>${r}</h2><br><small>${t}</small><q>${q}</q><span class="m">${d}</span><dl><span><b>${p}</b>мест</span><span><b>${d2}</b>км</span><span><b>${v}</b>км/ч</span></dl>${k=="a"?"":`<p><small>Твоих рейсов: ${l.length}, налёт: ${hm(l.reduce((s,x)=>s+x.min,0))}</small></p>`}</div></article>`}).join("")+`<div class="c"><b>Символика классов</b>${[["A Class, 8 бортов","Основа и лицо компании. Белый, чёрный, оранжевый."],["B Class, 2 борта","Тень и скрытность. Чёрный и оранжевый."],["C Class, 3 борта","Исключительность и легенды. Уникальные ливреи."]].map(([a,b])=>`<p class="quote"><b>${a}</b><br><span class="m">${b}</span></p>`).join("")}</div><div class="c cc"><b>13 бортов. 1 хаб. 10+ направлений.</b><br>И целая вселенная впереди.<br><b class="o">Fly Higher. Together.</b></div>`;
 const today=()=>D[Math.floor(Date.now()/864e5)%31];
 const P8=V[0];V[0]=()=>{const f=today();return P8()+`<div class="c cc"><b>Рейс дня, +50 очков</b><p>${f.no}: Франкфурт — ${f.c}</p><button ${S.act?"disabled":""} onclick="take('${f.no}')">Планировать</button></div>`};
-const send2=send;send=function(){const no=S.act.no,n=S.log.length;send2();if(S.log.length>n&&no==today().no){S.pts=(S.pts||0)+50;save()}};
+const send2=send;send=function(){const no=S.act.no,n=S.log.length;send2();const x=S.log[0],day=new Date().toDateString();if(S.log.length>n&&no==today().no&&x.s!=2&&S.bonusDay!=day){x.pts=(x.pts||0)+50;S.bonusDay=day;save()}};
 function plan_(){const c=calc(),t=`TwinWing ${c.f.no}: FRA → ${c.f.k}\nБорт ${c.p[0]} (${c.p[1]})\nПассажиры: ${c.pax}\nТопливо: ${kg(c.fuel)}\nВремя: ${hm(Math.round(c.t*60))}\nЗапасной: ${c.al[1]}`,e=$("share");e.innerHTML=`<textarea readonly rows="6" style="width:100%;background:#0b0d11;color:#fff;border-radius:12px;padding:10px">${t}</textarea><small>Скопируйте и отправьте в чат экипажа.</small>`;e.firstChild.select();navigator.clipboard?.writeText(t).then(()=>e.lastChild.textContent="Скопировано. Отправьте в чат экипажа.",()=>{})}
 const P9=V[2];V[2]=()=>{const h=P9();return S.act&&S.act.reg!==""&&S.act.reg!=null?h+`<div class="c"><button class="g" onclick="plan_()">Поделиться планом</button><div id="share"></div></div>`:h};
 draw();
@@ -385,8 +385,8 @@ const mine=()=>S.act&&S.act.reg!==""&&S.act.reg!=null?F[S.act.reg][0]:null;
 function release(){if(!DB)return;for(const r in BUSY)if(own(BUSY[r])&&r!=mine()){delete BUSY[r];DB.doc("busy/"+r).delete().catch(()=>fx("Борт не освободился","База не дала удалить запись. Напишите админу."))}}
 async function claim(r){if(!DB)return"";try{const ref=DB.doc("busy/"+r),l=await ref.acquire({holder:S.cid,ttlMs:5000});if(!l.acquired)return"Борт только что заняли";const s=await ref.get(),b=s.exists&&s.data();if(b&&b.v==2&&b.cid&&!own(b)&&Date.now()-b.at<DAY)return"Борт уже занят";const d={cid:S.cid,uid:S.vk?.id||"",name:S.name,no:S.act.no,at:S.act.at,v:2};await ref.set(d);BUSY[r]=d;return""}catch(e){return"Не получилось занять борт. Нужен доступ на запись и интернет."}}
 let lock=false;
-async function pick(i){if(lock||!S.act)return;lock=true;const act=S.act;act.at=Date.now();fx("Занимаю борт","Секунду…");let tm;const err=await Promise.race([claim(F[i][0]),new Promise(r=>tm=setTimeout(()=>r("slow"),6000))]);clearTimeout(tm);lock=false;
-if(err=="slow")fx("Сервер не отвечает","Борт выбран на телефоне. На табло он может не появиться.");else if(err)return fx("Не вышло",err);if(S.act!==act){release();return}act.reg=String(i);delete act.pax;set();release()}
+async function pick(i){if(lock||!S.act)return;lock=true;const act=S.act;act.at=Date.now();fx("Занимаю борт","Секунду…");let tm;const pr=claim(F[i][0]),err=await Promise.race([pr,new Promise(r=>tm=setTimeout(()=>r("slow"),6000))]);clearTimeout(tm);lock=false;
+if(err=="slow"){pr.then(release);return fx("Сервер не отвечает","Борт не занят. Проверьте интернет и выберите ещё раз.")}if(err)return fx("Не вышло",err);if(S.act!==act){release();return}act.reg=String(i);delete act.pax;set();release()}
 const set0=set;set=()=>{set0();release()};
 function redraw(){if(tab==2&&$("shot"))return;const keep=["hh","mm","fpm"].map(id=>[id,$(id)?.value]);draw();keep.forEach(([id,v])=>{if(v&&$(id))$(id).value=v})}
 if(S.name=="Новый пилот")S.name="Пилот";
@@ -487,7 +487,7 @@ enter()})();
 <script>
 V[2]=()=>{if(!S.act)return`<h1>Мой полёт</h1><div class="c">Вы свободны. Можно брать рейс.<br><br><button onclick="go(1)">Выбрать рейс</button></div>`;
 const f=fl(),r=mine();
-return`${r?`<h1>${f.no}: ${way(f)}</h1>${rmap(f.k)}`:""}`+(!r?pickUI(f):`<div class="c"><b class="o">В полёте: ${r}, ${F[S.act.reg][1]}</b><br>Прилетели? Загрузите отчёт, и вы свободны.<br><br>Сколько летели, часов<input id="hh" type="number" min="0" placeholder="4">и минут<input id="mm" type="number" min="0" max="59" placeholder="0">Посадка, футов в минуту<input id="fpm" type="number" placeholder="например 180">Скриншот из RFS<input id="shot" type="file" accept="image/*"><div id="err" class="o"></div><button class="wide" onclick="send()">Отправить отчёт</button><button class="g" onclick="S.act.reg='';set()">Сменить борт</button></div>`)+`<button class="g" onclick="S.act=null;tab=1;set()">Отменить рейс</button>`};
+return`${r?`<h1>${f.no}: ${way(f)}</h1>${rmap(f.k)}`:""}`+(!r?pickUI(f):`<div class="c"><b class="o">В полёте: ${r}, ${F[S.act.reg][1]}</b><br>Прилетели? Загрузите отчёт, и вы свободны.<br>Прикрепите скрин FLIGHT REPORT: время и посадку сайт прочитает сам.<br><br>Скриншот из RFS<input id="shot" type="file" accept="image/*"><div id="err" class="o"></div><button class="wide" onclick="send()">Отправить отчёт</button><button class="g" onclick="S.act.reg='';set()">Сменить борт</button></div>`)+`<button class="g" onclick="S.act=null;tab=1;set()">Отменить рейс</button>`};
 const score=(v,min,no)=>(v<=60?100:v<=150?70:v<=300?40:v<=600?20:0)+Math.round(min/6)+(no==today().no?50:0);
 
 const prof=V[4];V[4]=()=>prof()+`<h1>Мои посадки</h1><div class="c">Баллы: <b class="o">${S.pts||0}</b>${S.log.filter(x=>x.fpm).map(x=>`<div class="r"><span>${x.no}, ${x.fpm} фут/мин<br><small>${grade(x.fpm)}</small></span><b class="o">${x.s==0?"на проверке":x.s==2?"отклонён":"+"+(x.pts||0)}</b></div>`).join("")||"<p class=\"m\">Пока нет посадок.</p>"}</div>`;
@@ -496,15 +496,16 @@ const prof2=V[4];V[4]=()=>prof2()+`<h1>Исправить налёт</h1><div cl
 const rm9=rmap;rmap=k=>{const h=rm9(k);return S.act&&fl().back&&!h.includes("keyPoints")?h.replace('rotate="auto"','keyPoints="1;0" keyTimes="0;1" calcMode="linear" rotate="auto-reverse"'):h};
 const list9=list;list=()=>{list9();$("fl").querySelectorAll(".tk").forEach(c=>{const no=c.querySelector("b.o").textContent;c.style.order=+no.slice(2)-((S.fav||[]).includes(no)?1e4:0)})};
 confirmPick=()=>{const i=S.act.sel;delete S.act.sel;save();pick(i)};
-send=ok=>{const f=fl(),min=(+$("hh").value||0)*60+(+$("mm").value||0),err=t=>$("err").textContent=t;
-if(!(min>0&&min<1500))return err("Укажите, сколько летели");
-const v=Math.abs(+$("fpm").value);
-if(!(v>0&&v<3000))return err("Укажите посадку, футов в минуту");
-if(!$("shot").files.length)return err("Прикрепите скриншот из RFS");
-if(ok!==true){$("err").innerHTML=`<p>Проверьте: летели ${hm(min)}, посадка ${v} фут/мин.</p><button onclick="send(true)">Подтвердить</button><button class="g" onclick="$('err').innerHTML=''">Исправить</button>`;return}
-S.log.unshift({no:f.no,k:f.k,reg:mine(),min,shot:true,s:0,paid:0,fpm:v,pts:score(v,min,f.no),nm:Math.round(f.n),day:new Date().toDateString()});
+send=ok=>{const f=fl(),err=t=>$("err").textContent=t,file=$("shot").files[0];
+if(!file)return err("Прикрепите скриншот из RFS");
+const c=window.twChk;if(!c||c.file!=file.name+file.size||c.no!=S.act.no)return err("Скриншот ещё читается, подождите");
+if(c.unread)return err(c.unread);
+const min=c.min,v=c.vs,bad=c.voidWhy;
+if(!bad&&c.key&&[...(window.twAll?.()||[]),...S.log].some(x=>x.chk?.key==c.key&&x.s!=2))return err("Этот отчёт уже сдавали");
+if(ok!==true){$("err").innerHTML=`<p>${bad?`Отчёт будет обнулён: ${bad}. Рейс закроется без баллов.`:`Со скрина: летели ${hm(min)}, посадка ${v} фут/мин.`}</p><button onclick="send(true)">${bad?"Отправить и обнулить":"Подтвердить"}</button><button class="g" onclick="$('err').innerHTML=''">Другой скрин</button>`;return}
+S.log.unshift({no:f.no,k:f.k,reg:mine(),min,shot:true,s:bad?2:0,paid:0,fpm:v,pts:bad?0:score(v,min,f.no),nm:Math.round(f.n),day:new Date().toDateString()});
 const got_=S.log[0].pts;
-S.act=null;tab=0;set();if($("brd"))$("brd").innerHTML=board();fx("Отчёт на проверке","Предварительно "+got_+" баллов. Начислим после проверки.")};
+S.act=null;tab=0;set();if($("brd"))$("brd").innerHTML=board();bad?fx("Отчёт обнулён",bad):fx("Отчёт на проверке","Предварительно "+got_+" баллов. Начислим после проверки.")};
 const board0=board;board=()=>{const r=mine();if(DB||!r)return board0();const f=fl();return`<small>Табло (только этот телефон)</small><div><span>${f.no} ${way(f)}<br><small>${esc(S.name)}, ${r}</small></span><span class="o">В полёте</span></div>`};
 const board1=board;board=()=>{const h=board1(),names=PH.map(x=>x[0]);return names.reduce((a,n)=>a.replaceAll(`<span class="o">${n}</span>`,`<span class="o">В полёте</span>`),h)};
 draw();
@@ -562,7 +563,7 @@ if(!code||!dev||!localStorage.twPkce||q.get("state")!=JSON.parse(localStorage.tw
 try{await sdk();const K=window.VKIDSDK;vkConf(K);const t=await K.Auth.exchangeCode(code,dev),{user:u}=await K.Auth.userInfo(t.access_token);
 localStorage.removeItem("twPkce");history.replaceState(null,"",location.pathname);
 if(DB)DB.doc("rating/"+key()).delete().catch(()=>{});
-S.vk={id:u.user_id,ava:u.avatar||""};S.name=(u.first_name+" "+u.last_name).trim();set()}catch(e){vkFail(e)}},1200);
+S.vk={id:u.user_id,ava:u.avatar||""};S.name=(u.first_name+" "+u.last_name).trim();set()}catch(e){history.replaceState(null,"",location.pathname);vkFail(e)}},1200);
 const set9=set;set=(...a)=>{set9(...a);push();paint()};
 let tries=0;const link=()=>{if(!DB){setTimeout(link,1000);return}push();DB.collection("rating").onSnapshot(q=>{ALL=q.docs.map(d=>d.data()).filter(x=>String(x.id).startsWith("vk"));if(!q.metadata.fromCache&&window.twSync){twSync(ALL);const r=ALL.find(x=>x.id==key());if(r&&r.avaAt&&(S.avaId!=key()||r.avaAt>(S.avaAt||0))){S.myAva=/^data:image\//.test(r.ava)?r.ava:"";S.avaId=key();S.avaAt=r.avaAt;save();draw()}push()}paint()})};link();
 draw()})();
@@ -629,9 +630,15 @@ const put=(k,v)=>{try{localStorage[k]=v}catch(e){toast("Память телеф�
 const toast=(t,s="")=>{const e=$("fx");e.innerHTML=`<h1>${esc(t)}</h1><p class="m">${esc(s)}</p>`;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",3200)};
 fx=(t,s,then)=>{toast(t,String(s||""));then&&then()};
 const fail=()=>toast("Нет доступа к базе","Проверьте интернет и правила Firestore");
-const write=(p,d)=>DB&&!document.body.classList.contains("isbanned")?DB.doc(p)[d?"set":"delete"](d).catch(fail):Promise.resolve();
+const box=()=>{try{return JSON.parse(localStorage.tw_out||"{}")}catch(e){return{}}};
+const boxSet=(p,v)=>{try{const o=box();v===undefined?delete o[p]:o[p]=v;localStorage.tw_out=JSON.stringify(o)}catch(e){toast("Память телефона заполнена","Не закрывайте сайт, пока отчёт не уйдёт")}};
+const write=(p,d)=>{if(document.body.classList.contains("isbanned"))return Promise.resolve();const v={d:d||null,t:Date.now()+Math.random()};boxSet(p,v);
+if(!DB)return Promise.resolve();const done=()=>{if(box()[p]?.t==v.t)boxSet(p)};
+return DB.doc(p)[d?"set":"delete"](d).then(done).catch(e=>{if(e?.code=="permission-denied"||e?.code=="invalid-argument")done();return fail(e)})};
+const flush=()=>{if(DB)Object.entries(box()).forEach(async([p,v])=>{try{if(p.startsWith("reports/")&&v.d&&v.d.s==0){const d=await DB.doc(p).get();if(d.exists&&d.data().s!=0)return boxSet(p)}}catch(e){return}write(p,v.d)})};
+addEventListener("online",flush);const wait=setInterval(()=>{if(DB){clearInterval(wait);flush()}},1500);
 const mine=()=>{S.log.forEach((x,i)=>{if(!x.id){x.id=me()+"_"+Date.now()+"_"+i;x.at=Date.now()-i}});return S.log};
-const row=x=>({id:x.id,uid:me(),name:S.name,no:x.no,k:x.k,reg:x.reg,min:x.min,fpm:x.fpm||0,nm:x.nm||0,pts:x.pts||0,s:x.s,at:x.at});
+const row=x=>({id:x.id,uid:me(),name:S.name,no:x.no,k:x.k,reg:x.reg,min:x.min,fpm:x.fpm||0,nm:x.nm||0,pts:x.pts||0,s:x.s,at:x.at,...(x.chk?{chk:x.chk}:{})});
 const all=()=>{const m={...C.reports};mine().forEach(x=>m[x.id]=m[x.id]||row(x));return Object.values(m).sort((a,b)=>b.at-a.at)};
 const good=l=>l.filter(x=>x.s==1),time=l=>hm(good(l).reduce((s,x)=>s+(+x.min||0),0)),date=t=>new Date(t).toLocaleDateString("ru");
 const soft=l=>{const a=l.filter(x=>x.fpm>0).map(x=>+x.fpm);return a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length)+"":"нет"};
@@ -699,10 +706,11 @@ const drop0=drop;drop=i=>{const x=mine()[i],id=x.id;x.pts=paid(x);delete C.repor
 /* фото */
 const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.65))};i.onerror=no;i.src=u});
 const send0=send;send=ok=>{if(C.bans[me()])return;const f=$("shot")?.files[0],n=S.log.length;send0(ok);if(S.log.length<=n)return;
-const x=S.log[0];x.id=me()+"_"+Date.now();x.at=Date.now();set();C.reports[x.id]=row(x);write("reports/"+x.id,row(x));
+const x=S.log[0];x.id=me()+"_"+Date.now();x.at=Date.now();const k=window.twChkFor?.(f);if(k)x.chk=k;window.twChk=null;set();C.reports[x.id]=row(x);write("reports/"+x.id,row(x));
 if(f)shrink(f).then(img=>{put("tw_p_"+x.id,img);write("photos/"+x.id,{img,uid:me()})}).catch(()=>toast("Фото не прочиталось","Нужен JPG или PNG"))};
 
 /* баны и борта на обслуживании */
+const rep0=V_.rep;V_.rep=id=>rep0(id)+(window.twChkHtml?.(all().find(a=>a.id==id)?.chk)||"");
 window.twGround=r=>C.ground[r];
 window.twLic=()=>{const l=C.lic[me()];try{if(l)l.off?delete localStorage.tw_lic:localStorage.tw_lic=me()}catch(e){}if(l)return !l.off;try{return !!S.vk&&localStorage.tw_lic==me()}catch(e){return false}};
 window.twNeedLic=()=>{toast("Нужна лицензия",S.vk?"Сдайте тест, потом берите рейс":"Сначала войдите через VK ID");if(S.vk)open("lic")};
@@ -2021,5 +2029,80 @@ html body :is(#v#v,#sh#sh) .lg small{color:#aab4c0!important}
 /* без лицензии рейс не взять и отчёт не отправить */
 (()=>{const guard=f=>function(...a){if(!window.twLic?.())return window.twNeedLic?.();return f.apply(this,a)};
 take=guard(take);send=guard(send);if(typeof pick=="function")pick=guard(pick)})();
+</script>
+<script id="rfs-check">
+/* проверка скриншота FLIGHT REPORT из RFS */
+(()=>{
+const ICAO={FRA:"EDDF",TLV:"LLBG",DXB:"OMDB",BEY:"OLBA",AMM:"OJAI",CAI:"HECA",RUH:"OERK",JED:"OEJN",CMN:"GMMN",GYD:"UBBB",TUN:"DTTA",ALG:"DAAG",ESB:"LTAC",AMS:"EHAM",LHR:"EGLL",BER:"EDDB",FCO:"LIRF",GVA:"LSGG",OSL:"ENGM",ARN:"ESSA",HEL:"EFHK",WAW:"EPWA",CDG:"LFPG",MAD:"LEMD",BCN:"LEBL",MXP:"LIMC",VIE:"LOWW",ZRH:"LSZH",PRG:"LKPR",BUD:"LHBP",OTP:"LROP",SOF:"LBSF",ATH:"LGAV",JFK:"KJFK",LAX:"KLAX",ORD:"KORD",DEL:"VIDP",BOM:"VABB",HND:"RJTT",SIN:"WSSS"};
+function parse(t){
+ t=t.replace(/[’‘“”"|]/g," ").replace(/[ \t]+/g," ");
+ const g=r=>(t.match(r)||[])[1],n=r=>{const x=g(r);return x==null?null:+x};
+ const clock=r=>{let x=g(r);if(!x)return null;x=x.replace(/[OoQDcC]/g,"0").replace(/B/g,"8").replace(/[Il]/g,"1").slice(0,4);const h=+x.slice(0,2),m=+x.slice(2);return h<24&&m<60?h*60+m:null};
+ const dev=r=>{let x=g(r);if(!x)return null;x=x.replace(",",".");if(!x.includes(".")&&x.length>1)x=x.slice(0,-1)+"."+x.slice(-1);return +x};
+ const d={date:g(/(\d{2}\.\d{2}\.\d{4})/),aircraft:g(/((?:AIRBUS|BOEING) ?[AB]?\d{3}(?: ?neo)?(?:[ -]?\d{1,3}(?:ER)?)?)/i),
+ from:g(/FLIGHT:? ?\(?([A-Z]{4}) ?- ?[A-Z]{4}/),to:g(/FLIGHT:? ?\(?[A-Z]{4} ?- ?([A-Z]{4})/),
+ rwyDep:g(/DEPARTURE RUNWAY:? ?([0-9\/]{2,3}[LRC]?)/),rwyArr:g(/ARRIVAL RUNWAY:? ?([0-9\/]{2,4}[LRC]?)/),
+ pax:n(/PASSENGERS:? ?(\d+)/),cargo:n(/CARGO:? ?(\d+)/),gw:n(/\(AUW\):? ?(\d+)/),
+ fuelStart:n(/STARTING FUEL ?(\d+)/),fuelTfg:n(/\(?TFG\)? ?(\d+)/),fuelTtg:n(/TTG\)? ?(\d+)/),fuelEnr:n(/\(?ENR\)? ?(\d+)/),fuelLeft:n(/REMAINING ?(\d+)/),fuelUsed:n(/TOTAL FUEL USED ?(\d+)/),
+ out:clock(/OUT.{0,2}BLOCKS ?([0-9OQDBIlcC]{4})/),off:clock(/\bOFF ?([0-9OQDBIlcC]{4})/),on:clock(/ON.{0,2}BLOCKS ?([0-9OQDBIlcC]{4})/),in:clock(/\bIN ?([0-9OQDBIlcC]{4})Z?/),
+ toSpd:n(/TAKEOFF SPEED ?(\d+)/),toN1:n(/TAKEOFF N1\D{0,3}(\d+)/),toFlaps:g(/TAKEOFF FLAPS ?(\d|FULL)/),toAng:n(/TAKEOFF ANGLE ?(\d+(?:\.\d)?)/),
+ appSpd:n(/APPROACH SPEED ?(\d+)/),appVs:n(/APPROACH ?V.{0,2}S\D{0,3}(\d+)/),gsDev:dev(/G.{0,2}S DEV\D{0,4}(\d+(?:[.,]\d)?)/),locDev:dev(/LOC DEV\D{0,4}(\d+(?:[.,]\d)?)/),
+ ldgSpd:n(/LANDING SPEED ?(\d+)/),vs:n(/LANDING V.{0,2}S\D{0,3}(\d+)/),ldgFlaps:g(/LANDING FLAPS ?(FULL|\d)/),nose:dev(/NOSE ANGLE\D{0,4}(\d+(?:\.\d)?)/)};
+ return d}
+const span=(a,b)=>a==null||b==null?null:(b-a+1440)%1440;
+function check(d){
+ const f=D.find(x=>x.no==S.act?.no),plane=F[S.act?.reg],w=[];if(!f||!plane)return w;
+ const from=ICAO[f.back?f.k:"FRA"],to=ICAO[f.back?"FRA":f.k],fam=x=>(String(x).replace("329","320").match(/3[2-8]\d|7[3-8]7/)||[])[0];
+ if(!d.from)w.push("Маршрут не прочитан");else if(d.from!=from||d.to!=to)w.push(`Маршрут ${d.from}-${d.to}, а рейс ${from}-${to}`);
+ if(!d.aircraft)w.push("Тип борта не прочитан");else if(fam(d.aircraft)!=fam(plane[1]))w.push(`В отчёте ${d.aircraft}, взят ${plane[1]}`);
+ if(d.date){const[a,b,c]=d.date.split("."),age=Math.floor((Date.now()-new Date(c,b-1,a))/864e5);if(age>3||age<-1)w.push(`Дата отчёта ${d.date}`)}else w.push("Дата не прочитана");
+ if(d.vs==null)w.push("Посадка V/S не прочитана");else if(d.vs>600)w.push(`Жёсткая посадка: ${d.vs} фут/мин`);
+ const air=span(d.off,d.on);if(air!=null&&Math.abs(air-est(f))>Math.max(30,est(f)*.25))w.push(`В воздухе ${hm(air)}, по плану около ${hm(Math.round(est(f)))}`);
+ if(d.fuelStart!=null&&d.fuelUsed!=null&&d.fuelLeft!=null&&Math.abs(d.fuelStart-d.fuelUsed-d.fuelLeft)>150)w.push("Топливо не сходится: старт минус расход не равен остатку");
+ if([d.fuelTfg,d.fuelTtg,d.fuelEnr,d.fuelUsed].every(x=>x!=null)&&Math.abs(d.fuelTfg+d.fuelTtg+d.fuelEnr-d.fuelUsed)>50)w.push("Сумма расхода топлива не сходится");
+ if(d.fuelLeft!=null&&d.fuelLeft<SP[plane[1]].b*.75)w.push(`Мало топлива после посадки: ${d.fuelLeft} кг`);
+ if(d.ldgFlaps&&d.ldgFlaps!="FULL"&&+d.ldgFlaps<3)w.push(`Посадка с закрылками ${d.ldgFlaps}`);
+ if(d.appVs>1500)w.push(`На финале V/S ${d.appVs} фут/мин`);
+ if(d.gsDev>1)w.push(`Отклонение от глиссады ${d.gsDev}°`);
+ if(d.locDev>2.5)w.push(`Отклонение от курса ${d.locDev}°`);
+ if(d.pax===0)w.push("Пассажиров 0");
+ const key=[d.date,d.from,d.to,d.out,d.in].join("|");
+ if(d.out!=null&&(window.twAll?.()||[]).some(x=>x.chk?.key==key))w.push("Такой же отчёт уже сдавали");
+ return w}
+function prep(img){
+ const W=2400,H=Math.round(img.height*W/img.width),c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);
+ const im=x.getImageData(0,0,W,H),p=im.data,b=new Uint8Array(W*H),kill=new Uint8Array(W*H);
+ for(let i=0;i<b.length;i++)b[i]=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114<140;
+ const run=(len,step,start,min)=>{let s=-1;for(let i=0;i<=len;i++){const on=i<len&&b[start+i*step];if(on&&s<0)s=i;if(!on&&s>=0){if(i-s>=min)for(let j=s;j<i;j++)kill[start+j*step]=1;s=-1}}};
+ for(let y=0;y<H;y++)run(W,1,y*W,70);for(let k=0;k<W;k++)run(H,W,k,45);
+ for(let i=0;i<b.length;i++){const v=b[i]&&!kill[i]?0:255;p[i*4]=p[i*4+1]=p[i*4+2]=v}
+ x.putImageData(im,0,0);return c}
+let lib;const load=()=>window.Tesseract?Promise.resolve():lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>{lib=null;s.remove();no()};document.head.append(s)}));
+const box=h=>`<div class="c"><b>Проверка скриншота</b>${h}</div>`;
+window.twChkHtml=c=>{if(!c)return"";const d=c.d,t=(a,b)=>b==null||b===""?"":`<br><small>${a}: ${esc(b)}</small>`,hhmm=m=>m==null?null:String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+ return box((c.warn.length?c.warn.map(w=>`<p class="o">${esc(w)}</p>`).join(""):"<p>Замечаний нет</p>")+t("Дата",d.date)+t("Маршрут",d.from&&d.from+"-"+d.to)+t("Борт",d.aircraft)+t("ВПП вылет / прилёт",[d.rwyDep,d.rwyArr].filter(Boolean).join(" / "))+t("Пассажиры / груз, кг",d.pax!=null?d.pax+" / "+(d.cargo??"?"):null)+t("Взлётный вес, кг",d.gw)+t("Топливо старт / расход / остаток",[d.fuelStart,d.fuelUsed,d.fuelLeft].map(v=>v??"?").join(" / "))+t("Расход: руление / маршрут / после посадки",[d.fuelTfg,d.fuelEnr,d.fuelTtg].map(v=>v??"?").join(" / "))+t("OUT / OFF / ON / IN",[d.out,d.off,d.on,d.in].map(v=>hhmm(v)??"?").join(" / "))+t("Взлёт: скорость / N1 / закрылки / угол",[d.toSpd,d.toN1,d.toFlaps,d.toAng].map(v=>v??"?").join(" / "))+t("Финал: скорость / V/S / глиссада / курс",[d.appSpd,d.appVs,d.gsDev,d.locDev].map(v=>v??"?").join(" / "))+t("Посадка: скорость / V/S / закрылки / нос",[d.ldgSpd,d.vs,d.ldgFlaps,d.nose].map(v=>v??"?").join(" / ")))};
+let job=0;window.twParse=parse;
+document.addEventListener("change",async e=>{const el=e.target;if(el.id!="shot")return;const file=el.files[0],n=++job;window.twChk=null;
+ let out=document.getElementById("rfsbox");if(!out){out=document.createElement("div");out.id="rfsbox";el.after(out)}
+ if(!file){out.innerHTML="";return}out.innerHTML=box("<p>Читаю скриншот, это может занять до минуты…</p>");
+ const no=S.act?.no,url=URL.createObjectURL(file);
+ try{await load();const img=new Image();img.src=url;await img.decode();
+  const w=await Tesseract.createWorker("eng");let text;try{await w.setParameters({tessedit_pageseg_mode:"6"});text=(await w.recognize(prep(img))).data.text}finally{w.terminate()}
+  if(n!=job||S.act?.no!=no)return;
+  const d=parse(text),base={file:file.name+file.size,no,d};
+  const fail=m=>{window.twChk={...base,warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)};
+  if(Object.values(d).filter(v=>v!=null).length<6||!/LANDING (SPEED|V)/.test(text))return fail("Отчёт не распознан. Нужен чёткий скрин FLIGHT REPORT целиком.");
+  const air=span(d.off,d.on),total=span(d.out,d.in)??air,noLand=d.vs==null&&d.ldgSpd==null;
+  const voidWhy=noLand?"нет данных посадки":total!=null&&total<30?`полёт ${total} мин, нужно не меньше 30`:"";
+  if(!voidWhy&&(!(d.vs>0&&d.vs<3000)||!(total>0&&total<1500)))return fail("Не читается посадка или время. Сделайте скрин чётче и прикрепите заново.");
+  window.twChk={...base,warn:check(d),key:[d.date,d.from,d.to,d.out,d.in].join("|"),vs:d.vs||0,min:air||total||0,voidWhy};
+  if(voidWhy)window.twChk.warn.unshift("Обнулён: "+voidWhy);
+  (document.getElementById("rfsbox")||out).innerHTML=window.twChkHtml(window.twChk);
+ }catch(err){if(n==job){const m="Не получилось прочитать скриншот. Проверьте интернет и прикрепите его заново.";window.twChk={file:file.name+file.size,no,d:{},warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)}}
+ finally{URL.revokeObjectURL(url)}});
+/* что сохранить в отчёт */
+window.twChkFor=file=>{const c=window.twChk;if(!file||!c)return null;const d=Object.fromEntries(Object.entries(c.d).filter(([,x])=>x!=null));return{d,warn:c.warn,key:c.key||""}};
+})();
 </script>
 </body></html>
