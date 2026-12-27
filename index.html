@@ -316,7 +316,7 @@ function answer(i){S.act.ans=i;S.pts=(S.pts||0)+EV[S.act.ev][i+1][1];save();deck
 const ph0=phase;phase=d=>{ph0(d);const s=$("v").querySelector("svg")?.parentElement;if(s)s.outerHTML=rmap(fl().k)};
 const list0=list;list=()=>{list0();const e=$("fl");e.style.cssText="display:flex;flex-direction:column";S.fav=S.fav||[];e.querySelectorAll(".tk").forEach(c=>{const no=c.querySelector("b.o").textContent,on=S.fav.includes(no);if(on)c.style.order=-1;c.insertAdjacentHTML("afterbegin",`<button class="fav" style="float:right" aria-label="В избранное" onclick="star('${no}')">${on?"★":"☆"}</button>`)})};
 function star(no){S.fav=S.fav.includes(no)?S.fav.filter(x=>x!=no):[...S.fav,no];S.favAt=Date.now();set()}
-const P6=V[2];V[2]=()=>{const h=P6();if(!S.act)return h;const n=+fl().no.slice(2);return h.replace('</h1>',`</h1><div class="c r"><span>Гейт <b class="big o">${"ABCZ"[n%4]}${n%27+1}</b></span><span style="text-align:right">Позывной рейса<br><b>TWN ${n}</b></span></div>`)};
+const P6=V[2];V[2]=()=>{const h=P6();if(!S.act)return h;const n=+fl().no.slice(2);return h.replace('</h1>',`</h1><div class="c r"><span>Позывной рейса<br><b>TWN ${n}</b></span></div>`)};
 const P7=V[0];V[0]=()=>P7()+`<div class="c r"><b>Очки экипажа</b><b class="big o">${S.pts||0}</b></div>`;
 draw();
 </script>
@@ -447,7 +447,7 @@ const next=(t,m)=>`<button class="wide" onclick="step(${m})">${t}</button>`,hint
 const body=n==0?["A","B","C"].map(c=>`<div class="c"><b>${c} Class</b><div class="grid" style="margin-top:10px">${F.map((x,i)=>x[2]!=c?"":`<button class="ac ${has&&a.reg==i?"on":""}" ${why(x,f)?"disabled":""} onclick="pick(${i})">${x[0]}<small>${why(x,f)||x[1]}</small></button>`).join("")}</div></div>`).join("")+(has?next("Дальше: загрузка",1):"")
 :n==1?`<div class="c">Пассажиры: <b id="l_pax">${a.pax??Math.round(s.s*.8)}</b> из ${s.s}<input type="range" max="${s.s}" value="${a.pax??Math.round(s.s*.8)}" oninput="upd('pax',+this.value)">Запас топлива сверх расчёта, кг: <b id="l_extra">${a.extra||0}</b><input type="range" max="5000" step="100" value="${a.extra||0}" oninput="upd('extra',+this.value)">Время вылета по Франкфурту<input type="time" value="${a.time||"12:00"}" onchange="upd('time',this.value)"></div>${next("Дальше: топливо",2)}`
 :n==2?`<div class="c"><b>Расчёт топлива</b><div id="out"></div></div><div class="c"><b>Погода</b><div id="wx">${wxh(f.k)}</div></div><div class="c"><b>Что выставить в RFS</b><div id="spd"></div></div><div class="c"><b>Чек-лист</b>${CK.map((t,i)=>`<label><input type="checkbox" ${a.ck[i]?"checked":""} onchange="S.act.ck[${i}]=this.checked;upd('ck',S.act.ck)">${t}</label>`).join("")}</div><div class="c"><button class="g" onclick="plan_()">Поделиться планом</button><div id="share"></div></div>${next("Дальше: полёт",3)}`
-:`<div class="c r"><span>Гейт <b class="big o">${"ABCZ"[num%4]}${num%27+1}</b></span><span>Позывной рейса <b>TWN ${num}</b></span></div><div class="c" id="deck"></div><div class="c"><b>Отчёт после посадки</b><br>Касание, футов в минуту<input id="fpm" type="number" placeholder="например 180">Время полёта, минут<input id="min" type="number" placeholder="подставится на стоянке">Скриншот из RFS<input id="shot" type="file" accept="image/*"><div id="err" class="o"></div><button class="wide" onclick="send()">Отправить отчёт</button></div>`;
+:`<div class="c r"><span>Позывной рейса <b>TWN ${num}</b></span></div><div class="c" id="deck"></div><div class="c"><b>Отчёт после посадки</b><br>Касание, футов в минуту<input id="fpm" type="number" placeholder="например 180">Время полёта, минут<input id="min" type="number" placeholder="подставится на стоянке">Скриншот из RFS<input id="shot" type="file" accept="image/*"><div id="err" class="o"></div><button class="wide" onclick="send()">Отправить отчёт</button></div>`;
 return`<div class="r"><h1>${f.no}: ${f.c}</h1><button class="g" onclick="S.act=null;tab=1;set()">Отменить</button></div><div class="tw3">${SN.map((t,i)=>`<button class="${i==n?"now":i<n?"ok":""}" ${has||!i?"":"disabled"} onclick="step(${i})">${i+1}. ${t}</button>`).join("")}</div><p class="hint">${hint}</p>${n==0||n==2?rmap(f.k)+`<p class="hint">${f.n} NM, около ${hm(est(f))}. Белое кольцо: запасной ${alt(f.k)[1]}.</p>`:n==3?rmap(f.k):""}${body}`};
 draw();
 </script>
@@ -1287,10 +1287,10 @@ draw()})();
 </style>
 <script>
 (()=>{
-const Z={fra:"Франкфурт",utc:"UTC",loc:"моё местное"};
+const Z={fra:"Франкфурт",utc:"UTC",loc:"ваше время"};
 V[7]=()=>`<h1>Настройки</h1>
 <div class="c"><b>О себе</b><textarea maxlength="300" placeholder="Расскажите о себе" onchange="S.about=this.value;set()">${esc(S.about||"")}</textarea><small>Видно всему экипажу</small></div>
-<div class="c"><b>Время рейсов</b><select style="width:100%;margin-top:8px" onchange="S.tz=this.value;set()">${Object.entries(Z).map(([k,t])=>`<option value="${k}" ${(S.tz||"fra")==k?"selected":""}>${t}</option>`).join("")}</select></div>
+<div class="c"><b>Время рейсов</b><select style="width:100%;margin-top:8px" onchange="S.tz=this.value;set()">${Object.entries(Z).map(([k,t])=>`<option value="${k}" ${(S.tz||"loc")==k?"selected":""}>${t}</option>`).join("")}</select></div>
 <div class="c"><label><input type="checkbox" style="width:auto" ${S.calm?"checked":""} onchange="S.calm=this.checked;set()"> Отключить анимации</label></div>
 ${S.vk?`<div class="c"><button class="g" onclick="logout()">Выйти из аккаунта</button></div>`:""}`;
 window.logout=()=>{if(!confirm("Выйти из аккаунта?"))return;vkOut()};
@@ -1298,7 +1298,8 @@ const set1=set;set=(...a)=>{const o=localStorage.twOwner;if(S.vk&&o){localStorag
 /* сдвиг зоны от Франкфурта в минутах */
 const at=z=>{const d=new Date(),f=t=>new Date(d.toLocaleString("en-US",{timeZone:t}));return Math.round(((z=="utc"?f("UTC"):new Date(d.toLocaleString("en-US")))-f("Europe/Berlin"))/6e4)};
 const move=(t,m)=>{const[h,n]=t.split(":").map(Number),x=(h*60+n+m+2880)%1440;return String(x/60|0).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
-const times=()=>document.querySelectorAll('input[type=time]:not([data-tz])').forEach(i=>{i.dataset.tz=1;const z=S.tz||"fra";if(z=="fra"||!i.value)return;const m=at(z);i.value=move(i.value,m);
+window.myT=t=>{const z=S.tz||"loc";return z=="fra"?t:move(t,at(z))};window.myZ=()=>({fra:"по Франкфурту",utc:"по UTC",loc:"по вашему времени"})[S.tz||"loc"];
+const times=()=>document.querySelectorAll('input[type=time]:not([data-tz])').forEach(i=>{i.dataset.tz=1;const z=S.tz||"loc";if(z=="fra"||!i.value)return;const m=at(z);i.value=move(i.value,m);
 const l=i.previousSibling;if(l&&l.nodeType==3)l.textContent="Время вылета, "+Z[z];i.onchange=()=>i.value&&upd("time",move(i.value,-m))});
 new MutationObserver(times).observe(document.body,{childList:true,subtree:true});
 const d1=draw;draw=()=>{d1();const v=$("v");if(tab==4&&S.about&&!v.querySelector(".about"))v.querySelector(".ring+p")?.insertAdjacentHTML("beforeend",`<br><small class="about">${esc(S.about)}</small>`)};
@@ -1741,14 +1742,14 @@ function seats(c){const ab=c.s.s>250?[3,3,3]:[3,3],n=ab.reduce((a,b)=>a+b),cols=
   o+=`<rect x="${col*10+3}" y="${y*10+3}" width="8" height="8" rx="2.5" fill="${taken.has(i)?'#ff8c1a':'#ffffff1f'}"/>`}
  return`<div class="seats"><svg viewBox="0 0 ${W} ${Hh}" style="min-width:0" role="img" aria-label="Занято ${c.pax} из ${c.s.s} мест">${o}</svg></div>`}
 const meter=(t,v,m)=>`<div class="mt"><div><span>${t}</span><b>${tn(v)}</b></div><div class="tr"><i style="width:${Math.min(100,v/m*100)}%"></i></div><small>макс. ${tn(m)} · запас ${tn(m-v)}</small></div>`;
-function text(){const c=calc(),l=S.act.load;return[`TwinWing ${c.f.no}: ${way(c.f)}`,`Борт ${c.p[0]} (${c.p[1]})`,`Вылет ${l.dep}, прилёт ${clock(l.dep,Math.round(c.t*60))} (по Франкфурту)`,`Пассажиры ${c.pax}, багаж ${l.pcs} мест / ${kg(c.bags)}, груз ${kg(c.cargo)}`,`Топливо ${kg(c.fuel)}`,`ZFW ${kg(c.zfw)}, TOW ${kg(c.tow)}, LDW ${kg(c.ldw)}`,`Запасной ${c.al[1]}`].join('\n')}
+function text(){const c=calc(),l=S.act.load;return[`TwinWing ${c.f.no}: ${way(c.f)}`,`Борт ${c.p[0]} (${c.p[1]})`,`Вылет ${myT(l.dep)}, прилёт ${myT(clock(l.dep,Math.round(c.t*60)))} (${myZ()})`,`Пассажиры ${c.pax}, багаж ${l.pcs} мест / ${kg(c.bags)}, груз ${kg(c.cargo)}`,`Топливо ${kg(c.fuel)}`,`ZFW ${kg(c.zfw)}, TOW ${kg(c.tow)}, LDW ${kg(c.ldw)}`,`Запасной ${c.al[1]}`].join('\n')}
 function paint(){const e=$('planner');if(!e||!ready())return;const c=calc(),l=S.act.load,min=Math.round(c.t*60),f=c.f,from=f.back?f.k:'FRA',to=f.back?'FRA':f.k,fc=f.back?f.c:'Франкфурт',tc=f.back?'Франкфурт':f.c,w=Math.round(c.head),num=+f.no.slice(2);
  const parts=[['Руление',c.taxi,'#8a6a4c'],['Полёт',c.trip,'#ff6a00'],['5% непредв.',c.cont,'#ffb347'],['Запасной '+c.al[1],c.altF,'#ffd9a8'],['Резерв 30 мин',c.fin,'#c94f00'],['Доп. запас 15 мин',c.extra,'#ffe9cc']];
  parts.push(['Округление',c.fuel-parts.reduce((a,p)=>a+p[1],0),'#5a4332']);
  const fwd=Math.round((c.bags+c.cargo)*l.fwd/10)*10;
  const html=`<div class="ofp-head wide2"><div class="ofp-top"><span>Оперативный план полёта</span><span>${f.no} · TWN ${num}</span></div>
- <div class="ofp-route"><div><b class="ofp-code">${from}</b><small>${fc}</small><em>${l.dep}</em></div><div class="ofp-mid"><span>${hm(min)}</span><i></i><span>${Math.round(c.d/1.852)} NM</span></div><div><b class="ofp-code">${to}</b><small>${tc}</small><em>${clock(l.dep,min)}</em></div></div>
- <div class="ofp-chips"><span>Борт <b>${c.p[0]}</b></span><span>Тип <b>${c.p[1]}</b></span><span>Гейт <b>${'ABCZ'[num%4]}${num%27+1}</b></span><span>Эшелон <b>${course(H,ll(f.k))<180?'FL370':'FL360'}</b></span><span>Время по Франкфурту</span></div></div>
+ <div class="ofp-route"><div><b class="ofp-code">${from}</b><small>${fc}</small><em>${myT(l.dep)}</em></div><div class="ofp-mid"><span>${hm(min)}</span><i></i><span>${Math.round(c.d/1.852)} NM</span></div><div><b class="ofp-code">${to}</b><small>${tc}</small><em>${myT(clock(l.dep,min))}</em></div></div>
+ <div class="ofp-chips"><span>Борт <b>${c.p[0]}</b></span><span>Тип <b>${c.p[1]}</b></span><span>Эшелон <b>${course(H,ll(f.k))<180?'FL370':'FL360'}</b></span><span>Время ${myZ()}</span></div></div>
  <div class="tiles wide2">${[['Пассажиры',c.pax,`из ${c.s.s} мест · ${Math.round(c.pax/c.s.s*100)}%`],['Багаж',l.pcs,`мест · ${kg(c.bags)}`],['Груз',tn(c.cargo),'в отсеках'],['Топливо',tn(c.fuel),'залить в RFS']].map(([a,b,d])=>`<div><small>${a}</small><b>${b}</b><small>${d}</small></div>`).join('')}</div>
  <div class="c wide2"><b>Салон</b>${seats(c)}<small>Оранжевые места заняты. Пассажиры: ${kg(c.pax*PW)}.</small></div>
  <div class="c"><b>Топливо</b><div class="stack-bar">${parts.map(p=>`<i style="flex:${Math.max(0,p[1])};background:${p[2]}" title="${p[0]}"></i>`).join('')}</div>${parts.map(p=>row(`<i class="dot" style="background:${p[2]}"></i>${p[0]}`,kg(p[1]))).join('')}${row('<b>Всего</b>',`<span class="o">${kg(c.fuel)}</span>`)}${row('Останется после посадки',kg(c.fuel-c.taxi-c.trip))}</div>
