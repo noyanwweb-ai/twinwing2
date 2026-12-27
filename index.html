@@ -1850,7 +1850,7 @@ return mapSvg().replace('<div class="c"','<div class="mst"><div><b>'+l.length+'<
 draw();
 </script>
 <style>
-#lm{height:56vh;min-height:360px;border-radius:24px;overflow:hidden;background:#0d0a09!important;border:1px solid #ff8c1a55;margin:0 0 12px;position:relative;z-index:0;isolation:isolate}
+#lm img.leaflet-tile{max-width:none!important;max-height:none!important;width:256px!important;height:256px!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;box-shadow:none!important}#lm{height:56vh;min-height:360px;border-radius:24px;overflow:hidden;background:#0d0a09!important;border:1px solid #ff8c1a55;margin:0 0 12px;position:relative;z-index:0;isolation:isolate}
 #lm .leaflet-tooltip{background:#1d140e;color:#fff;border:1px solid #ff8c1a88;border-radius:10px;font-weight:700;padding:3px 8px;box-shadow:none}
 #lm .leaflet-tooltip:before{display:none}
 #lm .dim{filter:brightness(.6) saturate(.8)}#lm .leaflet-control-attribution{background:#0008;color:#ccc;font-size:9px}#lm .leaflet-control-attribution a{color:#ddd}
@@ -1860,16 +1860,25 @@ draw();
 (()=>{const CDN="https://cdn.jsdelivr.net/npm/";let ready,geo,map;
 const script=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=CDN+u;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
 const load=async()=>{for(let i=0;i<60&&!window.L;i++)await new Promise(r=>setTimeout(r,250));if(!window.L)await script("leaflet@1.9.4/dist/leaflet.js")};
-async function show(){const el=$("lm");if(!el||el._map)return;try{await load()}catch(e){el.innerHTML='<p style="padding:20px">Карта не загрузилась. Проверьте интернет и откройте раздел заново.</p>';return}
-if(!el.isConnected||el._map)return;if(map)map.remove();el.textContent="";
-map=el._map=L.map(el,{zoomControl:false,minZoom:1,maxZoom:7,zoomSnap:.25,preferCanvas:true});
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:17,className:"dim",attribution:"Imagery © Esri"}).addTo(map);
+let box,sig;
+async function show(){const el=$("lm");if(!el||el===box)return;const now=JSON.stringify(flownKeys());
+if(box&&sig==now){el.replaceWith(box);map.invalidateSize();return}
+const say=t=>{const c=$("lm");if(c)c.innerHTML='<p style="padding:20px">'+t+'<br><small>карта v3</small></p>'};
+say("Загружаю карту…");
+try{await load();const c=$("lm");if(!c||c===box)return;if(map)map.remove();box=c;sig=now;c.textContent="";
+map=L.map(c,{zoomControl:false,minZoom:1,maxZoom:7,zoomSnap:.25,preferCanvas:true});
+let good=0,bad=0;const t=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:17,className:"dim",attribution:"Imagery © Esri"});
+const note=document.createElement("div");note.style.cssText="position:absolute;left:8px;top:8px;z-index:999;background:#000c;color:#ffb347;padding:4px 8px;border-radius:8px;font-size:12px";c.append(note);
+const upd=()=>note.textContent=good?"":"карта v3 · картинки: получено 0, ошибок "+bad;upd();
+t.on("tileload",()=>{good++;note.remove()});t.on("tileerror",()=>{bad++;upd()});t.addTo(map);
 const hub=[H[0],H[1]],pts=[hub];
-[...new Set(S.log.filter(x=>x.s!=2).map(x=>x.k))].filter(k=>D.some(f=>f.k==k)).forEach(k=>{const b=ll(k),line=[hub,...arc(H,b),b];pts.push([b[0],b[1]]);
+flownKeys().forEach(k=>{const b=ll(k),line=[hub,...arc(H,b),b];pts.push([b[0],b[1]]);
 L.polyline(line,{color:"#ff7a14",weight:8,opacity:.25,interactive:false}).addTo(map);L.polyline(line,{color:"#ffb347",weight:2,interactive:false}).addTo(map);
 L.circleMarker([b[0],b[1]],{radius:7,color:"#fff",weight:2,fillColor:"#ff6a00",fillOpacity:1}).addTo(map).bindTooltip(k,{permanent:true,direction:"top",offset:[0,-6]}).on("click",()=>cityInfo(k))});
 L.circleMarker(hub,{radius:8,color:"#ff6a00",weight:4,fillColor:"#fff",fillOpacity:1}).addTo(map).bindTooltip("FRA",{permanent:true,direction:"bottom",offset:[0,6]});
-pts.length>1?map.fitBounds(pts,{padding:[36,36],maxZoom:5}):map.setView(hub,3.5)}
+pts.length>1?map.fitBounds(pts,{padding:[36,36],maxZoom:5}):map.setView(hub,3.5)
+}catch(e){box=null;say("Ошибка карты: "+esc(String(e&&e.message||"библиотека не скачалась")))}}
+const flownKeys=()=>[...new Set(S.log.filter(x=>x.s!=2).map(x=>x.k))].filter(k=>D.some(f=>f.k==k));
 const old=V[6];V[6]=()=>{setTimeout(show);const h=old(),a=h.indexOf('<div class="c" style="padding:0'),b=h.indexOf("</svg></div>",a)+12;return h.slice(0,a)+'<div id="lm">Загружаю карту…</div>'+h.slice(b)};
 draw()})();
 </script>
