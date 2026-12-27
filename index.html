@@ -703,6 +703,9 @@ const x=S.log[0];x.id=me()+"_"+Date.now();x.at=Date.now();set();C.reports[x.id]=
 if(f)shrink(f).then(img=>{put("tw_p_"+x.id,img);write("photos/"+x.id,{img,uid:me()})}).catch(()=>toast("Фото не прочиталось","Нужен JPG или PNG"))};
 
 /* баны и борта на обслуживании */
+window.twGround=r=>C.ground[r];
+window.twLic=()=>{const l=C.lic[me()];try{if(l)l.off?delete localStorage.tw_lic:localStorage.tw_lic=me()}catch(e){}if(l)return !l.off;try{return !!S.vk&&localStorage.tw_lic==me()}catch(e){return false}};
+window.twNeedLic=()=>{toast("Нужна лицензия",S.vk?"Сдайте тест, потом берите рейс":"Сначала войдите через VK ID");if(S.vk)open("lic")};
 const why1=why;why=(a,f)=>C.ground[a[0]]?"на обслуживании":why1(a,f);
 const v4=V[4];V[4]=()=>v4()+(Object.keys(C.rating).length?`<h1>Экипаж</h1><div class="crew">${Object.entries(C.rating).map(([id,p])=>btn("pilot",id,`<b>${esc(p.name||id)}</b><br><small>${esc(p.about||"")}</small>`)).join("")}</div>`:"");
 /* износ, дефекты, A/C-check */
@@ -775,7 +778,7 @@ if(k=="reports"&&!q.metadata.fromCache){const cloud=Object.values(C.reports);
 mine().slice().forEach(x=>{if(C.reports[x.id])x.up=1;else if(x.up)forget(x.id);else if(S.vk){x.up=1;write("reports/"+x.id,row(x))}});
 cloud.filter(r=>r.uid==me()&&!S.log.some(x=>x.id==r.id)).forEach(r=>{S.log.push({...r,shot:true,up:1,paid:r.s==1?r.pts||0:0});S.pts=Math.max(S.pts||0,cloud.filter(a=>a.uid==me()&&a.s==1).reduce((s,a)=>s+(a.pts||0),0))});
 S.log.sort((a,b)=>b.at-a.at);apply();set()}
-if(k=="bans")window.twBansSeen=1;gate();if(k=="news"&&tab==0||k=="roles"&&tab==4)draw();if(!sh.querySelector("#why,#nw,input"))show()},fail)})();
+if(k=="bans")window.twBansSeen=1;gate();if(k=="ground"&&tab==3||k=="news"&&tab==0||k=="roles"&&tab==4)draw();if(!sh.querySelector("#why,#nw,input"))show()},fail)})();
 draw()})();
 </script>
 <style id="white">
@@ -1114,7 +1117,7 @@ html body #v#v.glass .pl13 h2{margin:0!important;font-size:26px!important;line-h
 <script>
 (()=>{const d=draw;draw=()=>{d();if(tab!=3)return;$("v").querySelectorAll(".pl13:not([data-n])").forEach(c=>{const reg=c.querySelector("h2")?.textContent.trim(),f=F.find(x=>x[0]==reg);if(!f)return;c.dataset.n=1;
 const extra=FL.find(a=>a[1]==reg),img=extra&&IMG[extra[0]],n=ok().filter(x=>x.reg==reg).length,busy=BUSY[reg];
-c.innerHTML=`${img?`<img class="ph13" src="${img}" alt="${reg}">`:""}<div class="hd13"><div class="fin"></div><div><h2>${reg}</h2>${f[1]}</div><span class="st13 ${busy?"busy":""}">${window.twWear?.(reg).until?"Ремонт":busy?"В рейсе":"Свободен"} · износ ${window.twWear?.(reg).w||0}%</span></div><div class="sp13"><div><b>${SP[f[1]].s}</b><span>мест</span></div><div><b>${f[3].toLocaleString("ru")}</b><span>км дальность</span></div><div><b>${n}</b><span>твоих рейсов</span></div></div><div class="ft13"><span>${extra?extra[3]:f[4]}</span><b>Открыть ›</b></div>`})};draw()})();
+c.innerHTML=`${img?`<img class="ph13" src="${img}" alt="${reg}">`:""}<div class="hd13"><div class="fin"></div><div><h2>${reg}</h2>${f[1]}</div><span class="st13 ${busy||window.twGround?.(reg)?"busy":""}">${window.twGround?.(reg)?"На ТО, взять нельзя":window.twWear?.(reg).until?"Ремонт":busy?"В рейсе":"Свободен"} · износ ${window.twWear?.(reg).w||0}%</span></div><div class="sp13"><div><b>${SP[f[1]].s}</b><span>мест</span></div><div><b>${f[3].toLocaleString("ru")}</b><span>км дальность</span></div><div><b>${n}</b><span>твоих рейсов</span></div></div><div class="ft13"><span>${extra?extra[3]:f[4]}</span><b>Открыть ›</b></div>`})};draw()})();
 </script>
 <style>
 html body #v .pl13 img.ph13{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;aspect-ratio:auto!important}
@@ -2007,4 +2010,9 @@ html body :is(#v#v,#sh#sh) .ph small{display:block!important;color:#aab4c0!impor
 html body :is(#v#v,#sh#sh) .lg b{color:#fff!important}
 html body :is(#v#v,#sh#sh) .lg small{color:#aab4c0!important}
 </style>
+<script>
+/* без лицензии рейс не взять и отчёт не отправить */
+(()=>{const guard=f=>function(...a){if(!window.twLic?.())return window.twNeedLic?.();return f.apply(this,a)};
+take=guard(take);send=guard(send);if(typeof pick=="function")pick=guard(pick)})();
+</script>
 </body></html>
