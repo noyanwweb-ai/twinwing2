@@ -721,6 +721,7 @@ w.gear+=v>600?45:v>400?18:v>200?6:2;w.brk+=v>400?12:4;w.eng+=hr*3;if(v>600)hard=
 const hp={};for(const k in w)hp[k]=Math.max(0,Math.round(100-w[k]));
 const a=h("a"),c=h("c"),bad=hard?"осмотр после жёсткой посадки":c>=CH?"нужен C-check":a>=AH?"нужен A-check":PARTS.some(p=>hp[p[0]]<=30)?"нужен ремонт":"";
 return{hp,a,c,hard,bad,def:PARTS.filter(p=>hp[p[0]]<70)}};
+window.twTech=r=>tech(r).bad;
 const why2=why;why=(a,f)=>tech(a[0]).bad||why2(a,f);
 const jobs=t=>[...new Set([...(t.hard?PARTS[0][3]:[]),...t.def.flatMap(p=>p[3]),
 ...(t.a>=AH||t.c>=CH?["Проверить приборы и свет","Осмотреть салон","Подписать бортжурнал"]:[]),
@@ -1956,7 +1957,7 @@ body.isbanned>*:not(#banned){display:none!important}
 </style>
 <script>
 (()=>{const d=draw;draw=()=>{d();if(tab!=3||!window.twWear)return;$("v").querySelectorAll(".pl13").forEach(c=>{if(c.querySelector(".wr"))return;const w=twWear(c.querySelector("h2").textContent.trim()),p=100-w.w;
-c.insertAdjacentHTML("beforeend",`<div class="wr">${w.until?`<b>🔧 В ремонте. Добил: ${esc(w.by)}</b>`:`Состояние борта: <b>${p}%</b>`}<u><i style="width:${p}%;background:${p>60?"#3ddc84":p>30?"#ffb347":"#ff4d4d"}"></i></u>${w.h.slice(0,3).map(({x})=>`<div>${esc(x.name)}: ${esc(x.no)}, ${+x.fpm||0} фут/мин</div>`).join("")||"<div>Посадок пока нет</div>"}</div>`)})};
+c.insertAdjacentHTML("beforeend",`<div class="wr">${window.twGround?.(c.querySelector("h2").textContent.trim())?`<b>🔧 На ТО, взять нельзя</b>`:w.until?`<b>🔧 В ремонте. Добил: ${esc(w.by)}</b>`:window.twTech?.(c.querySelector("h2").textContent.trim())?`<b>🔧 Не выпускается: ${esc(window.twTech(c.querySelector("h2").textContent.trim()))}</b>`:`Состояние борта: <b>${p}%</b>`}<u><i style="width:${window.twGround?.(c.querySelector("h2").textContent.trim())?0:p}%;background:${p>60?"#3ddc84":p>30?"#ffb347":"#ff4d4d"}"></i></u>${w.h.slice(0,3).map(({x})=>`<div>${esc(x.name)}: ${esc(x.no)}, ${+x.fpm||0} фут/мин</div>`).join("")||"<div>Посадок пока нет</div>"}</div>`)})};
 draw()})();
 </script>
 <style>
