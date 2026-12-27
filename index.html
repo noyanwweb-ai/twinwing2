@@ -639,7 +639,8 @@ rep(id){const x=all().find(a=>a.id==id);if(!x)return"<p>Отчёт удалён.
 setTimeout(async()=>{let p="";try{p=localStorage["tw_p_"+id]||"";if(!p&&DB){const d=await DB.doc("photos/"+id).get();p=d.exists?d.data().img:""}}catch(e){}const e=$("ph");if(e)e.innerHTML=String(p).startsWith("data:image/jpeg;base64,")?`<img src="${esc(p)}" alt="Скриншот отчёта">`:"<p class='m'>Фото к этому отчёту нет.</p>"});
 return`<h1>Отчёт ${esc(x.no)}</h1>${kp([[x.reg,"борт"],[hm(+x.min||0),"в полёте"],[+x.fpm||0,"фут/мин"],[+x.nm||0,"NM"],[+x.pts||0,"баллов"],[date(x.at),"дата"]])}<div id="ph" class="c">Загружаю фото…</div>${btn("pilot",x.uid,"Пилот: "+esc(x.name))}${btn("plane",x.reg,"Борт "+esc(x.reg))}${isAdmin()?btn("judge",id,x.s==2?"Принять отчёт":"Отклонить отчёт")+btn("del",id,"Удалить отчёт"):""}`},
 admin(t){if(!isAdmin())return"<p>Нет доступа.</p>";const l=all(),ids=[...new Set([...Object.keys(C.rating),...l.map(x=>x.uid),...Object.keys(C.bans)])];
-const tabs=`<div class="ch">${["Пилоты","Отчёты","Борта","Новости"].map(n=>btn("tab",n,n,n==t?"":"g")).join("")}</div>`;
+const au=window.firebase?.auth?.(),need=au&&(!au.currentUser||au.currentUser.isAnonymous);
+const tabs=(need?`<div class="c"><b>Один раз войдите, чтобы действия сохранялись в базе</b><input id="em9" type="email" placeholder="Почта админа"><input id="pw9" type="password" placeholder="Пароль">${btn("fblogin","","Войти","wide")}<div class="o" id="er9"></div></div>`:"")+`<div class="ch">${["Пилоты","Отчёты","Борта","Новости"].map(n=>btn("tab",n,n,n==t?"":"g")).join("")}</div>`;
 return`<h1>Админ-панель</h1>${kp([[ids.length,"пилотов"],[l.length,"отчётов"],[time(l),"налёт компании"]])}${tabs}`+(
 t=="Отчёты"?list(l):
 t=="Борта"?F.map(f=>btn("ground",f[0],`<b>${f[0]}</b> ${f[1]}<br><small>${C.ground[f[0]]?"На обслуживании, нажмите чтобы вернуть":"В строю, нажмите чтобы снять"}</small>`)+(BUSY[f[0]]?btn("free",f[0],"Освободить "+f[0]+" от "+esc(BUSY[f[0]].name)):"")).join(""):
@@ -653,6 +654,7 @@ const ask=(title,then)=>{sh.innerHTML=`<div><h1>${esc(title)}</h1><input id="why
 const set_=(k,id,d)=>{d?C[k][id]=d:delete C[k][id];write(k+"/"+id,d)};
 const act={
 back(){stack.pop();show()},keep:show,
+fblogin(){firebase.auth().signInWithEmailAndPassword($("em9").value.trim(),$("pw9").value).then(()=>location.reload()).catch(()=>$("er9").textContent="Неверная почта или пароль")},
 tab(v){stack[stack.length-1][1]=v;show()},
 ban(id){if(isAdmin()&&id!="vk"+ADMIN)ask("Заблокировать пилота",why=>set_("bans",id,{why,at:Date.now(),name:C.rating[id]?.name||""}))},
 unban(id){set_("bans",id);show()},
@@ -1161,14 +1163,7 @@ const send9=send;send=ok=>{const n=S.log.length;send9(ok);if(S.log.length>n)card
 const draw9c=draw;draw=()=>{draw9c();if(tab==4&&S.log.some(a=>a.s==1)&&!$("b9"))$("v").insertAdjacentHTML("afterbegin",`<button id="b9" class="wide" onclick="card9()">Карточка последнего рейса</button>`)};
 draw()})();
 </script>
-<script>
-/* вход админа в Firebase: права проверяются правилами по UID */
-(()=>{const d=draw;draw=()=>{d();if(tab!=4||!S.adm||$("adm9")||!window.firebase?.auth)return;
-const u=firebase.auth().currentUser,in_=u&&!u.isAnonymous;
-$("v").insertAdjacentHTML("afterbegin",`<div class="c" id="adm9">${in_?`<b>Права админа включены</b><br><small>UID: ${u.uid}</small>`:`<input id="em9" type="email" placeholder="Почта админа"><input id="pw9" type="password" placeholder="Пароль"><button class="wide" id="go9">Включить права админа</button><div class="o" id="er9"></div>`}</div>`);
-if(!in_)$("go9").onclick=()=>firebase.auth().signInWithEmailAndPassword($("em9").value.trim(),$("pw9").value).then(()=>location.reload()).catch(()=>$("er9").textContent="Неверная почта или пароль")};
-draw()})();
-</script>
+
 <style id="twinwing-art-direction">
 
 /* TWINWING / ART-DIRECTION CONCEPT 02 — editorial aviation lounge */
@@ -1886,5 +1881,25 @@ pts.length>1?map.fitBounds(pts,{padding:[36,36],maxZoom:5}):map.setView(hub,3.5)
 const flownKeys=()=>[...new Set(S.log.filter(x=>x.s!=2).map(x=>x.k))].filter(k=>D.some(f=>f.k==k));
 const old=V[6];V[6]=()=>{setTimeout(show);const h=old(),a=h.indexOf('<div class="c" style="padding:0'),b=h.indexOf("</svg></div>",a)+12;return h.slice(0,a)+'<div id="lm">Загружаю карту…</div>'+h.slice(b)};
 draw()})();
+</script>
+<style>
+#bx .id{position:relative;overflow:hidden;border-radius:22px;padding:18px;background:linear-gradient(135deg,#ff7a14,#7a2e00 55%,#111);color:#fff;transition:transform .15s;margin-bottom:12px}
+#bx .id:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#7df9ff40 45%,#ff8cf040 55%,transparent 70%);transform:translateX(var(--x,-100%));pointer-events:none;transition:transform .2s}
+#bx .id h2{margin:14px 0 2px;color:#fff}#bx .st9{display:flex;gap:5px}#bx .st9 i{width:34px;height:7px;background:#ffd45e;border-radius:2px;transform:skewX(-20deg)}
+#bx .g9{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+html body #v#v#v #bx .md{text-align:center;cursor:pointer;background:#ffffff0d!important;border:1px solid #ffffff1a!important;box-shadow:none!important;border-radius:16px!important;padding:10px 2px;margin:0;color:#fff!important;font-size:12px}
+#bx .md span{display:grid;place-items:center;width:74px;height:82px;margin:0 auto 4px;font-size:30px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c)}
+#bx .md.no span{filter:grayscale(1);opacity:.3}
+</style>
+<script>
+(()=>{const C9=["#333","linear-gradient(160deg,#e0a070,#8a4b22)","linear-gradient(160deg,#fff,#8f9aa8)","linear-gradient(160deg,#fff0a0,#c98a00)","linear-gradient(160deg,#c8fbff,#7b6cff,#ff7ad9)"],T=["нет","бронза","серебро","золото","платина"];
+const ok9=()=>S.log.filter(x=>x.s!=2);
+const B=[["✈️","Рейсы",[1,10,30,100],l=>l.length],["⏱","Часы в небе",[5,25,100,300],l=>Math.floor(l.reduce((a,x)=>a+(+x.min||0),0)/60)],["🪶","Мягкие посадки",[1,5,20,50],l=>l.filter(x=>x.fpm>0&&x.fpm<=150).length],["🌍","Города",[3,10,20,39],l=>new Set(l.map(x=>x.k)).size],["🛩","Разные борта",[2,5,9,13],l=>new Set(l.map(x=>x.reg)).size],["🔥","Мили, тыс.",[1,10,50,100],l=>Math.floor(l.reduce((a,x)=>a+(+x.nm||0),0)/1000)]];
+const d=draw;draw=()=>{d();if(tab!=4||$("bx"))return;const l=ok9(),n=Math.min(4,rank()+1);
+const m=B.map(([i,t,st,f])=>{const v=f(l),q=st.filter(x=>v>=x).length;return{i,t,v,q,next:st[q]}});
+$("v").insertAdjacentHTML("afterbegin",`<div id="bx"><div class="id"><small>TwinWing Crew · удостоверение пилота</small><h2>${esc(S.name)}</h2><p>${R[rank()][0]} · ${S.pts||0} очков</p><div class="st9">${"<i></i>".repeat(n)}</div></div>
+<div class="c"><b>Нашивки ${m.reduce((a,x)=>a+x.q,0)}/24</b><div class="g9">${m.map((x,i)=>`<div role="button" tabindex="0" class="md ${x.q?"":"no"}" data-m="${i}" style="--c:${C9[x.q]}"><span>${x.i}</span>${x.t}<br><small>${T[x.q]}</small></div>`).join("")}</div><p id="mi" role="status">Нажмите на нашивку</p></div></div>`);
+const id=$("bx").querySelector(".id");id.onpointermove=e=>{const b=id.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5;id.style.setProperty("--x",x*160+"%");id.style.transform=`perspective(600px) rotateY(${x*10}deg)`};id.onpointerleave=()=>{id.style.transform="";id.style.removeProperty("--x")};
+$("bx").querySelectorAll(".md").forEach(b=>b.onclick=()=>{const x=m[b.dataset.m];$("mi").textContent=x.next?`${x.t}: ${x.v} из ${x.next} до уровня «${T[x.q+1]}»`:`${x.t}: ${x.v}, максимум!`})};draw()})();
 </script>
 </body></html>
