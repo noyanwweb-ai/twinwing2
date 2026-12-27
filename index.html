@@ -739,7 +739,7 @@ if(t.a>=AH)d.a=now;if(t.c>=CH)d.a=d.c=now;set_("tech",r,d);show();toast("Бор�
 
 /* живые борта */
 const wear=reg=>{let w=0,until=0,by="",h=[];Object.values(C.reports).filter(x=>x.reg==reg&&x.s!=2).sort((a,b)=>a.at-b.at).forEach(x=>{if(until&&x.at>=until){w=0;until=0}
-const v=+x.fpm||0,d=v>600?100:v>300?15:v>150?5:2;w=Math.min(100,w+d);if(w>=100&&!until){until=x.at+864e5;by=x.name}h.unshift({x,d})});if(until&&Date.now()>=until){w=0;until=0}return{w,until,by,h}};
+const v=+x.fpm||0,d=v>1100?100:v>600?40:v>300?15:v>150?5:2;w=Math.min(100,w+d);if(w>=100&&!until){until=x.at+864e5;by=x.name}h.unshift({x,d})});if(until&&Date.now()>=until){w=0;until=0}return{w,until,by,h}};
 window.twWear=wear;
 setTimeout(()=>gate());
 const why9=why;why=(a,f)=>{const w=wear(a[0]);return w.until?esc("ремонт после посадки: "+w.by):why9(a,f)};
