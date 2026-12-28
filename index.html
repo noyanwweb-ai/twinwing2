@@ -2433,7 +2433,7 @@ if(S.vk&&u&&!u.email&&u.uid!="vk"+S.vk.id){twWhy("сессия Firebase не с�
 <script>
 /* Перемещение бортов. Место считается по отчётам: принятые и ждущие проверки двигают борт, отклонённые нет. */
 let TWR=[],TWB={};
-const TW_START=Date.UTC(2026,11,28),TW_WAIT=1728e5; // учёт с 28.12.2026, чужой борт можно перегнать через 48 ч
+const TW_START=Date.UTC(2026,11,28),TW_WAIT=1728e5; // учёт с 28.12.2026, через 48 ч штраф, и доступен любой рейс на любом борту
 const twDate=t=>new Date(t).toLocaleString("ru",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function twPos(reg){
 const m=new Map();S.log.forEach(x=>m.set(x.id||x,{...x,mine:1,name:S.name}));
@@ -2441,35 +2441,36 @@ TWR.forEach(x=>m.set(x.id,{...x,mine:m.has(x.id)||!!(S.vk&&(x.uid=="vk"+S.vk.id|
 let l=null;m.forEach(x=>{const at=x.t1||x.at||0;if(x.reg==reg&&x.s!=2&&at>=TW_START&&at>(TWB[reg]||0)&&(!l||at>l.at))l={...x,at}});
 if(!l)return null;const f=D.find(y=>y.no==l.no);if(!f||f.back)return null;
 return{k:f.k,c:f.c,at:l.at,name:l.name||"Пилот",mine:l.mine,open:Date.now()-l.at>=TW_WAIT}}
-const twMine=()=>F.map(a=>({reg:a[0],p:twPos(a[0])})).filter(x=>x.p&&x.p.mine);
+const twMine=()=>F.map(a=>({reg:a[0],p:twPos(a[0])})).filter(x=>x.p&&x.p.mine&&!x.p.open);
 function twWhy(a,f){const p=twPos(a[0]),my=twMine();
 if(my.length&&!my.some(x=>x.reg==a[0]))return"сначала верните "+my[0].reg+" (стоит: "+my[0].p.c+")";
+if(p&&p.open)return"";
 if(!p)return f.back?"борт во Франкфурте":"";
 if(!f.back||f.k!=p.k)return"стоит: "+p.c+(p.mine?", только рейс в FRA":"");
-return p.mine||p.open?"":"ждёт пилота "+p.name+" до "+twDate(p.at+TW_WAIT)}
+return p.mine?"":"ждёт пилота "+p.name+" до "+twDate(p.at+TW_WAIT)}
 const twWhy0=why;why=(a,f)=>{const w=twWhy(a,f);return w?esc(w):twWhy0(a,f)};
 const twTake=take;take=no=>{const f=D.find(x=>x.no==no),my=twMine();
 if(my.length&&!my.some(x=>f.back&&f.k==x.p.k))return fx("Сначала верните борт",esc(my[0].reg+" стоит: "+my[0].p.c+". Возьмите рейс оттуда во Франкфурт."));
 if(f.back&&!F.some(a=>!twWhy(a,f)))return fx("Нет борта",esc("В городе "+f.c+" нет доступного вам борта."));
 twTake(no)};
 const twPick=pick;pick=i=>{const f=S.act&&D.find(x=>x.no==S.act.no),w=f&&twWhy(F[i],f);return w?fx("Борт недоступен",esc(w)):twPick(i)};
-const twBoard=board;board=()=>twBoard()+F.map(a=>{const p=twPos(a[0]);return p&&!busyBy(a[0])?`<div><span>${a[0]}, стоит: ${esc(p.c)}<br><small>${p.open?"Можно перегнать в FRA":"Ждёт: "+esc(p.name)+", до "+twDate(p.at+TW_WAIT)}</small></span><span class="m">На стоянке</span></div>`:""}).join("");
+const twBoard=board;board=()=>twBoard()+F.map(a=>{const p=twPos(a[0]);return p&&!busyBy(a[0])?`<div><span>${a[0]}, стоит: ${esc(p.c)}<br><small>${p.open?"Срок вышел, доступен любой рейс":"Ждёт: "+esc(p.name)+", до "+twDate(p.at+TW_WAIT)}</small></span><span class="m">На стоянке</span></div>`:""}).join("");
 function twBack(b){const r=b.dataset.r;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Точно вернуть "+r+"? Нажмите ещё раз";return}
 if(!DB)return fx("Нет связи","Борт не возвращён");const n={...TWB,[r]:Date.now()};
 DB.doc("news/back").set(n).then(()=>{TWB=n;twPaint();fx("Готово",r+" во Франкфурте")}).catch(()=>fx("Не вышло","База не дала записать"))}
 function twMark(){
 const free=[...document.querySelectorAll("#sh .c > b")].find(b=>b.textContent=="Свободен"),where=free&&twPos($("sh").querySelector("h1")?.textContent);if(where)free.textContent="На стоянке: "+where.c;
 const v=$("v"),m=twMine()[0];let n=v?.querySelector(".twdue");
-if(v&&m&&tab<3){const h=m.p.open?"Срок вышел: −"+TW_MINUS+" баллов. Всё равно верните "+esc(m.reg)+" из города "+esc(m.p.c)+".":"Верните "+esc(m.reg)+" (стоит: "+esc(m.p.c)+") до "+twDate(m.p.at+TW_WAIT)+": +"+TW_PLUS+" баллов, иначе −"+TW_MINUS+".";
+if(v&&m&&tab<3){const h="Верните "+esc(m.reg)+" (стоит: "+esc(m.p.c)+") до "+twDate(m.p.at+TW_WAIT)+": +"+TW_PLUS+" баллов, иначе −"+TW_MINUS+".";
 if(!n){n=document.createElement("div");n.className="twdue c o";v.prepend(n)}if(n.dataset.h!=h){n.dataset.h=h;n.innerHTML=h}}else n?.remove();
 document.querySelectorAll(".pl13").forEach(c=>{const reg=c.querySelector("h2")?.textContent.trim();if(!F.some(a=>a[0]==reg))return;
-const p=twPos(reg),h=p?"📍 Стоит: "+esc(p.c)+(p.open?". Можно перегнать":". Ждёт: "+esc(p.name)):"📍 Франкфурт (FRA)";
+const p=twPos(reg),h=p?"📍 Стоит: "+esc(p.c)+(p.open?". Доступен любой рейс":". Ждёт: "+esc(p.name)):"📍 Франкфурт (FRA)";
 let e=c.querySelector(".twpos");if(!e){e=document.createElement("p");e.className="twpos o";(c.querySelector(".hd13")||c.querySelector(".r")).after(e)}
 if(e.dataset.h!=h){e.dataset.h=h;e.innerHTML=h}
-const st=c.querySelector(".st13");if(p&&st&&st.textContent.startsWith("Свободен"))st.textContent=st.textContent.replace("Свободен","На стоянке")});
+const st=c.querySelector(".st13");if(p&&!p.open&&st&&st.textContent.startsWith("Свободен"))st.textContent=st.textContent.replace("Свободен","На стоянке")});
 document.querySelectorAll('[data-a="ground"]').forEach(g=>{const r=g.dataset.v,need=!!twPos(r),n=g.nextElementSibling,has=n?.classList.contains("twback");
 if(need&&!has){const b=document.createElement("button");b.className="twback wide";b.dataset.r=r;b.textContent="Вернуть "+r+" в FRA";b.onclick=e=>{e.stopPropagation();twBack(b)};g.after(b)}else if(!need&&has)n.remove()})}
-const TW_PLUS=30,TW_MINUS=50; // баллы за перегон: вовремя и с опозданием
+const TW_PLUS=30,TW_MINUS=30; // баллы за перегон: вовремя и с опозданием
 function twFerry(list){const d={},add=(u,n)=>d[u]=(d[u]||0)+n,open={};
 const late=(o,end)=>{if(o.s==1&&end-o.at>TW_WAIT)add(o.uid,-TW_MINUS)},byAdmin=(o,t)=>TWB[o.reg]>o.at&&TWB[o.reg]<t;
 list.map(x=>({...x,at:x.t1||x.at||0})).filter(x=>x.s!=2&&x.at>=TW_START).sort((a,b)=>a.at-b.at).forEach(x=>{const f=D.find(y=>y.no==x.no);if(!f)return;const o=open[x.reg];
