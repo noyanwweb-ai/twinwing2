@@ -2455,11 +2455,21 @@ if(my.length&&!my.some(x=>f.back&&f.k==x.p.k))return fx("Сначала верн
 if(f.back&&!F.some(a=>!twWhy(a,f)))return fx("Нет борта",esc("В городе "+f.c+" нет доступного вам борта."));
 twTake(no)};
 const twPick=pick;pick=i=>{const f=S.act&&D.find(x=>x.no==S.act.no),w=f&&twWhy(F[i],f);return w?fx("Борт недоступен",esc(w)):twPick(i)};
-const twBoard=board;board=()=>twBoard()+F.map(a=>{const p=twPos(a[0]);return p&&!busyBy(a[0])?`<div><span>${a[0]}, стоит: ${esc(p.c)}<br><small>${p.open?"Срок вышел, доступен любой рейс":"Ждёт: "+esc(p.name)+", до "+twDate(p.at+TW_WAIT)}</small></span><span class="m">На стоянке</span></div>`:""}).join("");
 function twBack(b){const r=b.dataset.r;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Точно вернуть "+r+"? Нажмите ещё раз";return}
 if(!DB)return fx("Нет связи","Борт не возвращён");const n={...TWB,[r]:Date.now()};
 DB.doc("news/back").set(n).then(()=>{TWB=n;twPaint();fx("Готово",r+" во Франкфурте")}).catch(()=>fx("Не вышло","База не дала записать"))}
+function twGo(reg){const p=twPos(reg);if(!p||!p.open)return;
+if(S.act)return fx("Сначала завершите рейс","Сейчас взят "+esc(S.act.no)+".");
+const f=D.find(x=>x.back&&x.k==p.k),i=F.findIndex(a=>a[0]==reg);take(f.no);
+if(S.act&&S.act.no==f.no){S.act.sel=i;set()}}
+function twPark(){const b=$("brd");let e=$("park");
+const h=F.map(a=>{const p=twPos(a[0]);if(!p||busyBy(a[0]))return"";
+return`<div><span>${a[0]}, ${esc(p.c)}<br><small>${p.open?"Отстоял больше 48 ч":"Ждёт: "+esc(p.name)+", до "+twDate(p.at+TW_WAIT)}</small></span>${p.open?`<button onclick="twGo('${a[0]}')">Перегнать в FRA</button>`:`<span class="m">На стоянке</span>`}</div>`}).join("");
+if(!b||!h)return e?.remove();
+if(!e){e=document.createElement("div");e.id="park";e.className="brd";b.after(e)}
+if(e.dataset.h!=h){e.dataset.h=h;e.innerHTML="<small>Борта вне Франкфурта</small>"+h}}
 function twMark(){
+twPark();
 const free=[...document.querySelectorAll("#sh .c > b")].find(b=>b.textContent=="Свободен"),where=free&&twPos($("sh").querySelector("h1")?.textContent);if(where)free.textContent="На стоянке: "+where.c;
 const v=$("v"),m=twMine()[0];let n=v?.querySelector(".twdue");
 if(v&&m&&tab<3){const h="Верните "+esc(m.reg)+" (стоит: "+esc(m.p.c)+") до "+twDate(m.p.at+TW_WAIT)+": +"+TW_PLUS+" баллов, иначе −"+TW_MINUS+".";
@@ -2500,4 +2510,5 @@ html body #card9#card9>div{margin:auto!important;width:100%!important;max-width:
 #card9#card9 .t9>*{margin:0!important}
 #card9 .s9{width:100%;box-sizing:border-box;display:grid;grid-template-columns:1.3fr 1fr 1fr;border-top:2px dashed #17100b40;padding:14px 16px;font-size:12px}#card9 .s9 b{display:block;font-size:19px;color:#17100b}
 #card9#card9 button{display:block;width:100%!important;margin:10px 0 0!important;padding:14px!important;border-radius:16px!important}</style>
+<style>#park#park button{width:auto!important;flex:none;margin:0 0 0 10px!important;padding:10px 14px!important;font-size:12px!important}#park#park div{align-items:center}#park#park{grid-column:1/-1}</style>
 </body></html>
