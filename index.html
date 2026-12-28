@@ -134,6 +134,11 @@ body,body:not(.locked){background:radial-gradient(120% 60% at 80% 0,#1d3f7a 0,#0
 main button:not(.g):not(.ac):not(.fav):not(.st){box-shadow:0 8px 22px -10px #ff7a1a!important;font-size:17px}
 </style>
 </head><body class="locked">
+<script>
+/* причина неудачного входа остаётся на экране */
+window.twWhy=t=>{try{localStorage.twErr=t}catch(e){}let d=document.getElementById("why");if(!d){d=document.createElement("div");d.id="why";d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#b3261e;color:#fff;padding:14px 16px;border-radius:14px;font:15px system-ui;overflow-wrap:anywhere";d.onclick=()=>{d.remove();localStorage.removeItem("twErr")};document.body.append(d)}d.textContent="Вход не прошёл. "+t+" (нажмите, чтобы закрыть)"};
+if(localStorage.twErr)twWhy(localStorage.twErr);
+</script>
 <div id="splash" role="status" aria-label="Загрузка"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&display=swap"><style>
 #splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(40px + env(safe-area-inset-bottom,0px));background:#ff6a00;color:#120904;font:900 clamp(64px,23vw,120px)/.92 Unbounded,system-ui,sans-serif;letter-spacing:-.06em;transition:transform .7s cubic-bezier(.76,0,.24,1);animation:spOut 0s 8s forwards}
 #splash.off{transform:translateY(-101%)}
@@ -547,16 +552,17 @@ window.vkIn=()=>window.vkHere();
 window.vkOut=async()=>{if(S.vk)localStorage.twOwner=S.vk.id;delete S.vk;S.name="Пилот";last="";set();try{await firebase.auth().signOut()}catch(e){}location.reload()};
 const AUTH_URL="https://twinwing-login.vercel.app/api/login";
 const vkConf=K=>{const v=JSON.parse(localStorage.twPkce);K.Config.init({app:APP,redirectUrl:"https://noyanwweb-ai.github.io/twinwing2/",responseMode:K.ConfigResponseMode.Redirect,source:K.ConfigSource.LOWCODE,scope:"",codeVerifier:v.c,state:v.s})};
-const vkFail=e=>toast("Не получилось войти",String(e&&(e.error_description||e.error||e.message)||"Попробуйте ещё раз"));
+const vkFail=e=>{if(!localStorage.twErr)twWhy(String(e&&(e.error_description||e.error||e.message)||"Попробуйте ещё раз"))};
 window.vkHere=async()=>{if(location.protocol!="https:"){location.href="https://noyanwweb-ai.github.io/twinwing2/";return}
 try{await sdk();const r=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");
 localStorage.twPkce=JSON.stringify({c:r(),s:r()});const K=window.VKIDSDK;vkConf(K);await K.Auth.login()}catch(e){vkFail(e)}};
 setTimeout(async()=>{const q=new URLSearchParams(location.search),code=q.get("code"),dev=q.get("device_id");
-if(!code||!dev||!localStorage.twPkce||q.get("state")!=JSON.parse(localStorage.twPkce).s)return;
-try{const v=JSON.parse(localStorage.twPkce),res=await fetch(AUTH_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,device_id:dev,code_verifier:v.c,state:v.s})}),j=await res.json();if(!res.ok)throw new Error(j.error);
+if(!code)return;
+if(!dev||!localStorage.twPkce||q.get("state")!=JSON.parse(localStorage.twPkce).s){twWhy("ответ VK не совпал с запросом (откройте сайт в том же браузере, где нажали «Войти»)");return}
+localStorage.removeItem("twErr");let step="сервер входа";try{const v=JSON.parse(localStorage.twPkce),res=await fetch(AUTH_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,device_id:dev,code_verifier:v.c,state:v.s})}),j=await res.json();if(!res.ok)throw new Error(res.status+" "+j.error);step="база";
 for(let n=0;n<40&&!DB;n++)await new Promise(r=>setTimeout(r,500));if(!DB)throw new Error("нет связи с базой");
-await firebase.auth().signInWithCustomToken(j.token);localStorage.removeItem("twPkce");const u=j.user;
-S.vk={id:u.user_id,ava:u.avatar||""};S.name=((u.first_name||"")+" "+(u.last_name||"")).trim()||"Пилот";set();location.replace(location.pathname)}catch(e){history.replaceState(null,"",location.pathname);vkFail(e)}},1200);
+step="пропуск Firebase";await firebase.auth().signInWithCustomToken(j.token);localStorage.removeItem("twErr");localStorage.removeItem("twPkce");const u=j.user;
+S.vk={id:u.user_id,ava:u.avatar||""};S.name=((u.first_name||"")+" "+(u.last_name||"")).trim()||"Пилот";set();location.replace(location.pathname)}catch(e){history.replaceState(null,"",location.pathname);twWhy(step+": "+(e.code||e.message));vkFail(e)}},1200);
 const set9=set;set=(...a)=>{set9(...a);push();paint()};
 let tries=0;const link=()=>{if(!DB){setTimeout(link,1000);return}push();DB.collection("rating").onSnapshot(q=>{ALL=q.docs.map(d=>d.data()).filter(x=>String(x.id).startsWith("vk"));if(!q.metadata.fromCache&&window.twSync){twSync(ALL);const r=ALL.find(x=>x.id==key());if(r&&r.avaAt&&(S.avaId!=key()||r.avaAt>(S.avaAt||0))){S.myAva=/^data:image\//.test(r.ava)?r.ava:"";S.avaId=key();S.avaAt=r.avaAt;save();draw()}push()}paint()})};link();
 draw()})();
@@ -2371,6 +2377,6 @@ S.adm=false;
 <script>
 /* старый вход без пропуска Firebase: просим войти заново */
 (()=>{const t=setInterval(()=>{if(!DB||!window.firebase?.auth)return;clearInterval(t);const u=firebase.auth().currentUser;
-if(S.vk&&u&&!u.email&&u.uid!="vk"+S.vk.id){localStorage.twOwner=S.vk.id;delete S.vk;S.name="Пилот";set();fx("Войдите заново","Мы обновили вход через VK ID.")}},800)})();
+if(S.vk&&u&&!u.email&&u.uid!="vk"+S.vk.id){twWhy("сессия Firebase не совпала: "+(u.isAnonymous?"гостевая":u.uid));localStorage.twOwner=S.vk.id;delete S.vk;S.name="Пилот";set()}},800)})();
 </script>
 </body></html>
