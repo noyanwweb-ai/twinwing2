@@ -761,9 +761,18 @@ return `<div class="twseg" style="--i:${per}">${PER.map((p,i)=>`<button data-per
 <div class="twsum"><div><b>${sum("f")}</b>рейсов</div><div><b>${hm(sum("min"))}</b>налёт</div><div><b>${mi<0?"—":mi+1}</b>ваше место</div></div>`+
 (l.length?`<div class="twpod">${[1,0,2].map(i=>{const r=l[i];return r?`${who(r,i,"p"+(i+1))}${ava(r.id,r.n)}<span>${esc(r.n)}</span><b>${r.pts}</b><em>${i+1}</em></button>`:"<div></div>"}).join("")}</div>`+
 l.slice(3,20).map((r,i)=>`${who(r,i,"twr")}<em>${i+4}</em>${ava(r.id,r.n)}<span>${esc(r.n)}<small>${r.f} рейс. · ${hm(r.min)}</small></span><b>${r.pts}</b><u style="width:${l[0].pts?Math.max(0,r.pts/l[0].pts*100):0}%"></u></button>`).join(""):`<p class="twnone">Пока нет принятых рейсов ${PT[per]}. Возьмите рейс и откройте таблицу первым.</p>`)};
-let lastH="";const paintR=()=>{const e=document.getElementById("rt");if(!e)return;const h=view();if(h==lastH&&e.querySelector(".twseg"))return;lastH=h;e.innerHTML=h};
+let lastH="";const paintR=()=>{const e=document.getElementById("rt");if(!e)return;const h=view();if(h==lastH&&e.querySelector(".twseg"))return;lastH=h;
+const t=document.createElement("template");t.innerHTML=h;const n=t.content.firstElementChild;n.remove();
+let seg=e.querySelector(".twseg"),body=e.querySelector(".twbody");
+if(!seg||!body){body=document.createElement("div");body.className="twbody";e.replaceChildren(n,body);seg=n}
+else{seg.style.setProperty("--i",per);seg.querySelectorAll("button").forEach((x,i)=>x.setAttribute("aria-pressed",i==per))}
+body.replaceChildren(t.content)};
+const setPer=i=>{if(i<0||i>3||i==per)return;const d=i>per?1:-1;per=i;paintR();if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelector("#rt .twbody")?.animate([{opacity:0,transform:`translateX(${d*48}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})};
+let sx=null,sy=0;
+document.addEventListener("touchstart",e=>{sx=null;if(!e.target.closest("#rt"))return;e.stopPropagation();if(e.touches.length==1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{capture:true,passive:true});
+document.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)setPer(per+(dx<0?1:-1))},{passive:true});
 new MutationObserver(paintR).observe(document.getElementById("v"),{childList:true,subtree:true});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(b){per=+b.dataset.per;paintR()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(b)setPer(+b.dataset.per)});
 setTimeout(paintR);
 /* фото */
 const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.65))};i.onerror=no;i.src=u});
@@ -2534,4 +2543,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #fx.on~#toasts{top:calc(84px + env(safe-area-inset-top,0px))!important}
 @keyframes toastIn{from{opacity:0;transform:translateX(30px)}}
 </style>
+
+<style>#dock{view-transition-name:dock;background:#141720!important}::view-transition-group(dock){z-index:100;animation:none}::view-transition-old(dock){display:none}::view-transition-new(dock){animation:none;opacity:1;mix-blend-mode:normal}</style>
+<style>html body #rt .twseg::before{transition:transform .35s cubic-bezier(.3,1.2,.5,1)!important}#rt{overflow-x:clip;touch-action:pan-y;min-height:60vh}</style>
 </body></html>
