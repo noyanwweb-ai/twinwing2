@@ -187,7 +187,7 @@ if(localStorage.twErr)twWhy(localStorage.twErr);
 <script>(()=>{const e=document.getElementById("splash"),d=new Date();if(!e||!(d.getMonth()==11&&d.getDate()>14||d.getMonth()==0&&d.getDate()<15))return;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,year=d.getFullYear()+(d.getMonth()==11?1:0);
 e.classList.add("ny");e.dataset.hold=4220;
-e.insertAdjacentHTML("beforeend",'<div class="ver"><small>Версия</small><span>1.0.0 NewgOD</span></div><div class="fb" aria-label="С Новым годом!"></div>');
+e.insertAdjacentHTML("beforeend",'<div class="ver"><small>Версия</small><span>New Year 1.0.1</span></div><div class="fb" aria-label="С Новым годом!"></div>');
 for(let i=0;i<34;i++){const f=document.createElement("s");f.style.cssText=`left:${Math.random()*100}%;animation-duration:${2.5+Math.random()*3}s;animation-delay:-${Math.random()*5}s;opacity:${.35+Math.random()*.6}`;e.append(f)}
 const fb=e.querySelector(".fb"),h=(c,t)=>`<i class="${c}"><em>${t}</em></i>`,still=(c,t)=>{c.dataset.v=t;c.innerHTML=h("up",t)+h("dn",t)};
 const flip=(c,t,ms)=>{const o=c.dataset.v;c.dataset.v=t;c.style.setProperty("--d",ms/2+"ms");c.innerHTML=h("up",t)+h("dn",o)+h("up fa",o)+h("dn fc",t)};
@@ -2553,4 +2553,193 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 
 <style>#dock{view-transition-name:dock;background:#141720!important}::view-transition-group(dock){z-index:100;animation:none}::view-transition-old(dock){display:none}::view-transition-new(dock){animation:none;opacity:1;mix-blend-mode:normal}</style>
 <style>html body #rt .twseg::before{transition:transform .35s cubic-bezier(.3,1.2,.5,1)!important}#rt{overflow-x:clip;touch-action:pan-y;min-height:60vh}</style>
+<style>
+html body #dsp:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){position:fixed!important;left:10px!important;right:10px!important;top:calc(66px + env(safe-area-inset-top,0px))!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;z-index:30!important;display:none!important;flex-direction:column!important;overflow:hidden!important;background:#100c0a!important;color:#fff4e6!important;border:1px solid #ffffff14!important;border-radius:24px!important;box-shadow:0 20px 50px #000a!important;font:15px/1.4 system-ui!important}
+html body #dsp.on:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex!important}
+html body #dsp button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body #dsp input:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){all:unset!important;box-sizing:border-box!important;font:inherit!important;color:inherit!important}
+html body #dsp button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){cursor:pointer!important;text-align:center!important}
+html body #dtop:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex!important;align-items:center!important;gap:12px!important;padding:14px 16px!important;background:#ff7417!important;color:#1b1008!important}
+html body #dtop b:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:block!important;font-size:17px!important}html body #dtop small:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-weight:600!important;opacity:.75!important}html body #dtop div:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important}
+html body #dsp #dx:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:34px!important;height:34px!important;border-radius:50%!important;background:#0002!important;color:#1b1008!important}
+html body #dlog:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important;overflow:auto!important;padding:12px 14px!important}
+html body #dlog p:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin:0 0 12px!important;padding:10px 14px!important;max-width:86%!important;width:fit-content!important;background:#221a15!important;border-radius:4px 18px 18px 18px!important}
+html body #dlog p.me:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:auto!important;background:#fff1e0!important;color:#1b1008!important;border-radius:18px 4px 18px 18px!important}
+html body #dlog p:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)::before{content:attr(data-h)!important;display:block!important;font-size:11px!important;font-weight:700!important;color:#ff8a3d!important;margin-bottom:2px!important}html body #dlog p.me:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)::before{color:#b34c00!important}
+html body #dchips:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex!important;gap:8px!important;overflow-x:auto!important;padding:0 14px 10px!important;scrollbar-width:none!important;flex:none!important}
+html body #dsp #dchips button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body #dsp #dack:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:none!important;padding:7px 14px!important;border-radius:99px!important;background:#ffffff12!important;font-size:13px!important}
+html body #dsp #dack:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin:0 14px 10px!important;background:#ff7417!important;color:#1b1008!important;font-weight:700!important}html body #dsp [hidden]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:none!important}
+html body #dbar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex!important;gap:8px!important;padding:10px 12px!important;border-top:1px solid #ffffff12!important}
+html body #dsp #din:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important;min-width:0!important;padding:11px 16px!important;border-radius:99px!important;background:#ffffff0f!important;text-align:left!important}
+html body #dsp #dmic:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body #dsp #dsend:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:none!important;width:44px!important;height:44px!important;border-radius:50%!important;background:#ffffff0f!important}html body #dsp #dsend:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#ff7417!important;color:#1b1008!important}
+html body #dsp #dchips button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important;width:100%!important;padding:17px!important;border-radius:16px!important;font:700 17px system-ui!important;background:#fff1e0!important;color:#1b1008!important;-webkit-text-fill-color:#1b1008!important;text-align:center!important}
+</style>
+<style>
+#dsp#dsp #drt{display:flex!important;flex:none;overflow-x:auto;padding:10px 6px 8px;border-bottom:1px solid #ffffff14;scrollbar-width:none}
+#dsp#dsp #drt[hidden]{display:none!important}
+#dsp#dsp #drt span{flex:none;min-width:88px;position:relative;text-align:center;font:700 12px/1.3 Manrope,sans-serif;color:#fff4e6}
+#dsp#dsp #drt i{display:block;width:10px;height:10px;margin:0 auto 5px;border-radius:50%;background:#100c0a;border:2px solid #7a6656;position:relative;z-index:1}
+#dsp#dsp #drt span+span::before{content:"";position:absolute;top:6px;right:50%;width:100%;height:2px;background:#4a3d33}
+#dsp#dsp #drt em{display:block;font:500 10px/1.4 Manrope,sans-serif;color:#a8917c}
+#dsp#dsp #drt .done i,#dsp#dsp #drt .now i{background:#ff7417;border-color:#ff7417}
+#dsp#dsp #drt .done::before,#dsp#dsp #drt .now::before{background:#ff7417}
+#dsp#dsp #drt .now i{box-shadow:0 0 0 5px #ff741740}
+#dsp#dsp #drt .now{color:#ff9a52}
+#dsp#dsp #dask{display:flex!important;gap:6px;overflow-x:auto;padding:0 14px 8px;flex:none;scrollbar-width:none}
+#dsp#dsp #dask i{flex:none;font:600 12px Manrope,sans-serif;font-style:normal;padding:6px 12px;border:1px solid #ff741766;border-radius:99px;color:#ffc59b;cursor:pointer}
+</style>
+<script>
+(()=>{
+const ICAO=Object.fromEntries("TLV LLBG DXB OMDB BEY OLBA AMM OJAI CAI HECA RUH OERK JED OEJN CMN GMMN GYD UBBB TUN DTTA ALG DAAG ESB LTAC AMS EHAM LHR EGLL BER EDDB FCO LIRF GVA LSGG OSL ENGM ARN ESSA HEL EFHK WAW EPWA CDG LFPG MAD LEMD BCN LEBL MXP LIMC VIE LOWW ZRH LSZH PRG LKPR BUD LHBP OTP LROP SOF LBSF ATH LGAV JFK KJFK LAX KLAX ORD KORD DEL VIDP BOM VABB HND RJTT SIN WSSS FRA EDDF".match(/\w{3} \w{4}/g).map(x=>x.split(" ")));
+const $=i=>document.getElementById(i);
+let wx={},need=null,last="",ph=0,apt="FRA",cs="";
+const b=document.createElement("button");b.id="dbtn";b.innerHTML='<svg class="ni" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z"/></svg>Диспетчер';
+const p=document.createElement("div");p.id="dsp";
+p.innerHTML='<div id="dtop"><div><b id="dhead"></b><small id="dsub" style="color:#1b1008!important;opacity:1!important;-webkit-text-fill-color:#1b1008!important;font-size:13px!important"></small></div><button id="dx">✕</button></div><div id="drt" hidden></div><div id="dlog"></div><button id="dack" hidden>✓ Квитанция</button><div id="dask"><i>Где мы?</i><i>Какой маршрут?</i><i>Следующий сектор?</i><i>Сколько лететь?</i><i>Помощь</i></div><div id="dchips"><button></button></div><div id="dbar"><input id="din" placeholder="Ваш запрос"><button id="dmic">🎤</button><button id="dsend">➤</button></div>';
+document.body.append(p);
+const menu=document.getElementById("n"),put=()=>{if(b.isConnected)return;const g=menu.querySelectorAll(".grp")[1];if(g){b.style.setProperty("--k",3);menu.insertBefore(b,g)}};
+new MutationObserver(put).observe(menu,{childList:true});put();
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(t&&t!==b&&!p.contains(t))p.classList.remove("on")},true);
+async function metar(c){if(wx[c]&&Date.now()-wx[c].at<6e5)return wx[c];let raw="";try{const r=await fetch("https://metar.vatsim.net/"+ICAO[c],{signal:AbortSignal.timeout(6000)});if(r.ok)raw=(await r.text()).trim()}catch{}
+ if(!raw)return{raw:""};const w=raw.match(/\b(\d{3}|VRB)(\d{2,3})(G\d+)?(KT|MPS)\b/),q=raw.match(/\bQ(\d{4})\b/),al=raw.match(/\bA(\d{4})\b/);
+ return wx[c]={raw,at:Date.now(),dir:w&&w[1]!="VRB"?+w[1]:null,spd:w?Math.round(w[2]*(w[4]=="MPS"?1.94:1)):0,qnh:q?+q[1]:al?Math.round(al[1]*.338639):null}}
+// полоса выбирается против ветра
+const RW={FRA:["07C","25C"],TLV:["12","30"],DXB:["12R","30L"],BEY:["16","34"],CAI:["05C","23C"],GYD:["16","34"],AMS:["18R","36L"],LHR:["09L","27L"],VIE:["11","29"],JFK:["04L","22R"],CDG:["09L","27R"],ZRH:["14","32"]};
+function rwy(c,w){const r=RW[c];if(!r)return w.dir==null?"по указанию на схеме":"с курсом около "+String(w.dir||360).padStart(3,"0");if(w.dir==null)return r[1];const d=x=>Math.abs(((parseInt(x)*10-w.dir+540)%360)-180);return d(r[0])<=d(r[1])?r[0]:r[1]}
+const wind=w=>!w.raw?"данных о ветре нет":w.dir==null?"ветер переменный "+w.spd+" узлов":"ветер "+w.dir+" градусов, "+w.spd+" узлов";
+const line=(t,me)=>{const e=document.createElement("p");if(me)e.className="me";e.dataset.h=(me?sign():unit)+" · "+new Date().toISOString().slice(11,16)+"Z";e.textContent=t;$("dlog").append(e);$("dlog").scrollTop=1e9};
+const places=()=>[["франкфурт","FRA"],...D.filter(f=>!f.back).map(f=>[f.c.toLowerCase(),f.k])];
+const find=t=>places().find(([n,k])=>{const s=n.slice(0,n.length>5?-2:n.length>3?-1:n.length),ws=t.split(/[^a-zа-я-]+/);return ws.includes(k.toLowerCase())||ws.some(x=>x.startsWith(s)&&x.length<=n.length+2)||(n.includes(" ")&&t.includes(s))});
+const name=k=>(places().find(x=>x[1]==k)?.[0]||k).replace(/(^|[ -])[а-я]/g,c=>c.toUpperCase());
+const sign=()=>cs||S.act?.no||"борт без номера";
+const head=()=>{$("dhead").textContent=name(apt)+"-"+unit;$("dsub").textContent=sign()+(leg()?" · "+name(leg()[0])+" → "+name(leg()[1]):"")};
+const leg=()=>{const f=S.act&&D.find(x=>x.no==S.act.no);return f?(f.back?[f.k,"FRA"]:["FRA",f.k]):null};
+const O=[["clr","Клиренс"],["start","Запуск"],["taxi","Руление"],["line","Исполнительный"],["to","Взлет"],["up","Набор"],["down","Снижение"],["app","Заход"],["ldg","Посадка"],["land","Освободил полосу"]];
+const ACC="Франкфурт,50,8.6;Мюнхен,48.3,11.8;Прага,50.1,14.3;Вена,48.1,16.6;Будапешт,47.4,19.3;Загреб,45.7,16;Белград,44.8,20.3;Бухарест,44.5,26;София,42.7,23.4;Афины,37.9,23.7;Стамбул,41,28.8;Анкара,40,32.7;Никосия,35,33.4;Бейрут,33.8,35.5;Тель-Авив,32,34.9;Амман,31.7,36;Каир,30.1,31.4;Джидда,21.7,39.2;Эр-Рияд,25,46.7;Багдад,33.3,44.2;Тегеран,35.7,51.3;Бахрейн,26.3,50.6;Эмираты,25.3,55.4;Карачи,25,67;Дели,28.6,77.1;Мумбаи,19.1,72.9;Янгон,16.9,96.1;Сингапур,1.4,104;Тбилиси,41.7,44.9;Баку,40.5,50;Варшава,52.2,21;Минск,53.9,28;Москва,55.6,37.3;Копенгаген,55.6,12.6;Стокгольм,59.7,17.9;Осло,60.2,11.1;Хельсинки,60.3,25;Амстердам,52.3,4.8;Брюссель,50.9,4.5;Лондон,51.5,-0.5;Шанвик,54,-20;Гандер,49,-54;Бостон,42.4,-71;Нью-Йорк,40.6,-73.8;Чикаго,42,-88;Денвер,39.8,-104.7;Лос-Анджелес,33.9,-118.4;Париж,49,2.5;Женева,46.2,6.1;Марсель,43.4,5.2;Рим,41.8,12.2;Милан,45.6,8.7;Барселона,41.3,2.1;Мадрид,40.5,-3.6;Касабланка,33.4,-7.6;Алжир,36.7,3.2;Тунис,36.9,10.2;Урумчи,43.9,87.5;Пекин,40,116.6;Токио,35.5,139.8".split(";").map(x=>{const[n,a,o]=x.split(",");return[n,+a,+o]});
+const xy=k=>k==="FRA"?[50,8.6]:P[D.findIndex(f=>f.k===k)];
+const ROUTES={"TLV":["Мюнхен","Вена","Будапешт","Белград","София","Афины","Никосия"],"DXB":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Багдад","Бахрейн"],"BEY":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Никосия"],"AMM":["Мюнхен","Вена","Будапешт","Белград","София","Афины","Никосия","Тель-Авив"],"CAI":["Мюнхен","Вена","Загреб","Белград","Афины"],"RUH":["Мюнхен","Вена","Загреб","Белград","Афины","Каир","Джидда"],"JED":["Мюнхен","Вена","Загреб","Белград","Афины","Каир"],"CMN":["Женева","Марсель","Барселона","Мадрид"],"GYD":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тбилиси"],"TUN":["Мюнхен","Милан","Рим"],"ALG":["Женева","Марсель"],"ESB":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул"],"AMS":["Маастрихт"],"LHR":["Брюссель"],"BER":["Бремен"],"FCO":["Мюнхен","Милан"],"GVA":["Цюрих"],"OSL":["Бремен","Копенгаген"],"ARN":["Бремен","Копенгаген"],"HEL":["Бремен","Копенгаген","Стокгольм","Таллин"],"WAW":["Прага"],"CDG":["Реймс"],"MAD":["Реймс","Бордо"],"BCN":["Женева","Марсель"],"MXP":["Цюрих"],"VIE":["Мюнхен"],"ZRH":["Карлсруэ"],"PRG":["Мюнхен"],"BUD":["Мюнхен","Вена"],"OTP":["Мюнхен","Вена","Будапешт"],"SOF":["Мюнхен","Вена","Будапешт","Белград"],"ATH":["Мюнхен","Вена","Загреб","Белград","Скопье"],"JFK":["Маастрихт","Лондон","Шаннон","Шанвик","Гандер","Монктон","Бостон"],"LAX":["Маастрихт","Шотландия","Рейкьявик","Гандер","Виннипег","Солт-Лейк"],"ORD":["Маастрихт","Лондон","Шаннон","Шанвик","Гандер","Монреаль","Торонто","Кливленд"],"DEL":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи"],"BOM":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи"],"HND":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Тбилиси","Баку","Алматы","Пекин","Инчхон"],"SIN":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи","Дели","Янгон","Куала-Лумпур"]};
+function sectors(l){const back=l[1]=="FRA",r=ROUTES[back?l[0]:l[1]]||[];return back?[...r].reverse():[...r]}
+const freq=n=>(118+([...n].reduce((s,c)=>s+c.charCodeAt(0),0)*7%760)*.025).toFixed(3);
+const BASE=O.slice();let route=[];
+const setRoute=l=>{route=l?sectors(l):[];O.length=0;O.push(...BASE.slice(0,6),...route.map(n=>["sec",n+"-Контроль "+freq(n),n]),...BASE.slice(6))};
+let step=0,flew="";const nxt=()=>{$("dchips").firstChild.textContent=(O[step][0]=="sec"?"Переключить: ":"Дальше: ")+O[step][1];strip()};
+let sq="",fl=0;
+// где сейчас борт: 0 вылет, дальше секторы, последний аэродром прибытия
+const pos=()=>{const i=O.findIndex(x=>x[0]=="down");if(ph<4)return 0;if(step>i||step==0||ph==5)return route.length+1;return O.slice(0,step).filter(x=>x[0]=="sec").length};
+const points=()=>{const l=leg();return l?[name(l[0]),...route,name(l[1])]:[]};
+function strip(){const e=$("drt"),P=points();e.hidden=!P.length;const c=pos();e.innerHTML=P.map((n,i)=>`<span class="${i<c?"done":i==c?"now":""}"><i></i>${n}<em>${i==0?"вылет":i==P.length-1?"прибытие":freq(n)}</em></span>`).join("");const x=e.querySelector(".now");if(x)e.scrollLeft=x.offsetLeft-e.offsetLeft-70}
+function dist(l){const A=xy(l[0]),B=xy(l[1]),r=Math.PI/180,h=Math.sin((B[0]-A[0])*r/2)**2+Math.cos(A[0]*r)*Math.cos(B[0]*r)*Math.sin((B[1]-A[1])*r/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h)))}
+const dur=km=>{const m=Math.round((km/800*60+30)/5)*5;return(m<60?"":Math.floor(m/60)+" ч ")+m%60+" мин"};
+// вопросы пилота: отвечаем по обстановке, порядок полёта не меняется
+function info(t){if(/^переключ/.test(t))return;const l=leg(),P=points(),c=pos(),none="рейс не взят. Возьмите рейс в разделе «Рейсы», и я построю маршрут";
+ if(/что (ты )?(умеешь|можешь)|помощь|помоги|какие (команды|вопросы)/.test(t))return"спрашивайте: где мы, маршрут, следующий сектор, частота, сколько лететь, расстояние, эшелон, сквок, полоса, позывной, что дальше, погода в городе";
+ if(/что (мне )?(дальше|делать|сказать|говорить)/.test(t))return O[step][0]=="sec"?`переходите на ${O[step][1]}, нажмите «Переключить»`:`следующий шаг: ${O[step][1].toLowerCase()}. Нажмите кнопку «Дальше»`;
+ if(/где (я|мы)|местоположени|(какой|в каком) (сектор|район)/.test(t))return!l?none:c==0?`вы в районе аэродрома ${P[0]}`:c>=P.length-1?`вы в районе аэродрома ${P.at(-1)}`:`вы в районе ${P[c]}, участок ${c} из ${route.length}`;
+ if(/следующ|кто дальше/.test(t))return!l?none:c>=P.length-1?"вы в конечном секторе":c==route.length?`дальше снижение и ${P.at(-1)}-Подход`:`следующий ${P[c+1]}-Контроль, частота ${freq(P[c+1])}`;
+ if(/маршрут(?!.*клиренс)|все пункты|через (что|кого) лет/.test(t)&&/как(ой|ие)|весь|по маршруту|все пункты|покажи|назови|через/.test(t))return!l?none:`маршрут: ${P.join(", ")}`;
+ if(/частот/.test(t)){const n=[...route].find(x=>t.includes(x.toLowerCase().slice(0,Math.max(3,x.length-1))))||(c>0&&c<=route.length?P[c]:route[0]);return n?`частота ${n}-Контроль ${freq(n)}`:none}
+ if(/сколько.{0,15}(лететь|до |осталось|времени в)|когда (прил|приб|сядем|посад)|расстоян|далеко/.test(t)){if(!l)return none;const km=dist(l),left=Math.round(km*(1-Math.min(c,P.length-1)/(P.length-1)));return`всего ${km} км, осталось около ${left} км, это примерно ${dur(left)}`}
+ if(/(какой|мой|напомни).{0,12}сквок|сквок.{0,8}какой/.test(t))return sq?`ваш сквок ${sq}`:"сквок ещё не назначен, запросите клиренс";
+ if(/(какая|какую|напомни).{0,12}полос/.test(t)){const k=l?(c==0?l[0]:l[1]):apt,w=wx[k]||{dir:null};return`ожидайте полосу ${rn(rwy(k,w))}, аэродром ${name(k)}`}
+ if(/(какой|мой|напомни).{0,12}эшелон|на какой высоте|моя высота/.test(t))return fl?`ваш эшелон ${fl}`:"эшелон ещё не назначен";
+ if(/позывной|какой (у меня )?(рейс|борт|самол)|куда (мы )?(летим|лечу)|кто я/.test(t))return l?`вы ${sign()}, рейс ${name(l[0])}, ${name(l[1])}${S.act.sel!=null&&F[S.act.sel]?", борт "+F[S.act.sel][0]+", "+F[S.act.sel][1]:""}`:none;
+ if(/кто (ты|вы)|как (тебя|вас) зовут/.test(t))return`диспетчер ${name(apt)}-${unit}, веду вас по всему маршруту`;
+ if(/(как|ваши) дела|как ты/.test(t))return"всё спокойно, эфир чистый. Готов работать"}
+const sync=()=>{const l=leg(),k=l?S.act.no:"";if(k!==flew){flew=k;ph=0;step=0;need=null;sq="";fl=0;setRoute(l);if(l)apt=l[0]}};
+const rn=r=>/^\d/.test(r)?r.replace("L"," левая").replace("R"," правая").replace("C"," центральная"):r;
+const low=s=>s[0].toLowerCase()+s.slice(1);
+let unit="Вышка",back="";
+const pilot=t=>line(`${name(apt)}-${unit}, ${sign()}, ${t}.`,1);
+function atc(t,rb){nxt();last=t;back=rb||"";$("dack").hidden=!rb;const m=`${sign()}, ${name(apt)}-${unit}, ${t}.`;line(m);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m);u.lang="ru-RU";speechSynthesis.speak(u)}catch{}}
+// [что сказал пилот, орган, его фраза по ФРО]
+const T=[
+["may",/mayday|мейдей|пожар|отказ дв|разгерметиз/,"Подход","MAYDAY, MAYDAY, MAYDAY, аварийная обстановка, прошу экстренную посадку"],
+["pan",/(^| )pan|пан-пан|плохо|медиц|врач/,"Подход","PAN PAN, на борту больной, прошу приоритет и врача"],
+["rep",/повтор|не расслыш/,null,"повторите"],
+["wx",/погод|ветер|метар|атис|давлен/,null,"прошу погоду аэродрома"],
+["radio",/слыш|проверка связи/,null,"проверка связи, как слышите"],
+["land",/освободил|(^| )сел( |$)/,"Руление","полосу освободил, прошу заруливание на стоянку"],
+["clr",/клиренс|маршрут|диспетчерское/,"Деливери",""],
+["start",/запуск|запустить/,"Руление","на стоянке, прошу запуск"],
+["push",/буксир|пуш/,"Руление","прошу буксировку"],
+["line",/исполнительн|на полосу/,"Вышка","на предварительном, прошу исполнительный"],
+["to",/взлет|взлететь/,"Вышка","на исполнительном, к взлету готов"],
+["taxi",/рул|предварительн/,"Руление","прошу предварительный"],
+["ga",/второй круг|ухожу|уход/,"Вышка","ухожу на второй круг"],
+["app",/заход|подход|ils|илс/,"Подход","прошу заход на посадку"],
+["ldg",/посадк|глиссад|шасси|сесть/,"Вышка","на глиссаде, шасси выпущены, к посадке готов"],
+["lvl",/набор|набира|эшелон|выше|сниж|ниже|высот/,"Контроль",""],
+["hi",/привет|здравств|добр/,null,"добрый день"]];
+const E=[
+[/7700/,"Контроль","установил 7700, аварийная обстановка","7700 наблюдаю, сообщите намерения"],
+[/7600|отказ (связи|радио)|не слышу/,"Контроль","связь неустойчивая","если слышите, установите 7600 и включите опознавание"],
+[/прерва|прекращаю взлет/,"Вышка","взлет прекратил","принял, освободите полосу, службы направлены"],
+[/мало топлива|топлив.{0,15}(мало|исход)|остаток мал/,"Подход","минимальный остаток топлива","принял, заход вне очереди, сообщите остаток в минутах"],
+[/заправ|топлив/,"Руление","прошу заправку","заправщик направлен на стоянку"],
+[/облед|противообл|обработк/,"Руление","прошу противообледенительную обработку","обработку разрешаю, доложите окончание"],
+[/турбулент|болтанк|трясет/,"Контроль","на эшелоне болтанка","принял болтанку, сообщите, если нужен другой эшелон"],
+[/гроз|обход|облачн/,"Контроль","прошу обход грозовой облачности","обход разрешаю, доложите выход на трассу"],
+[/птиц/,"Вышка","столкновение с птицами","принял, сообщите состояние двигателей и намерения"],
+[/запасн|divert|другой аэропорт/,"Контроль","ухожу на запасной аэродром","принял, сообщите запасной аэродром"],
+[/возвра|вернуться/,"Подход","прошу возврат на аэродром вылета","возврат разрешаю, правым разворотом, снижайтесь 5000 футов"],
+[/пересеч/,"Руление","прошу пересечение полосы","пересечение полосы разрешаю"],
+[/трап|гейт|стоянк/,"Руление","прошу номер стоянки и трап","стоянка B12, трап будет подан"],
+[/багаж|пассажир/,"Руление","посадка пассажиров закончена","принял, доложите готовность к запуску"],
+[/трафик|борт.{0,5} рядом|кто рядом/,"Контроль","прошу информацию о движении","встречный борт выше на 1000 футов, удаление 10 миль"],
+[/скорост/,"Подход","прошу ограничения по скорости","ниже 10000 футов выдерживайте 250 узлов"],
+[/который час|сколько времени|точное время/,"Контроль","прошу точное время","время "+new Date().toISOString().slice(11,16)+" по Гринвичу"],
+[/прям|курс/,"Контроль","прошу спрямление","спрямление разрешаю"],
+[/ожидан|задерж|удерж/,"Подход","прошу информацию о задержке","ожидайте, номер два в очереди"],
+[/опознав|радар/,"Контроль","прошу радиолокационный контроль","опознаны, радиолокационный контроль"],
+[/прохожу|занял|на эшелоне/,"Контроль","эшелон занял","принял"],
+[/отставить|отмена|ошиб/,null,"отставить предыдущее","принял, отменяю"],
+[/спасибо|свидан|конец связи/,null,"конец связи","всего доброго"]];
+async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");if(!t)return;
+ const c=raw.match(/\b(TW|AWT)[ -]?([A-Z]|\d{1,4})\b/i);if(c)cs=(c[1]+c[2]).toUpperCase();
+ const rest=c?t.replace(c[0].toLowerCase(),""):t,num=(rest.match(/\d{2,5}/)||[])[0],from=t.match(/(^| )из ([а-я-]+)/),dep=from&&find(from[2]),ground=ph<4;
+ sync();{const a=info(t);if(a){line(`${raw.trim().replace(/[?.!]+$/,"")}?`,1);return atc(a,back)}}let pl=find(from?t.replace(from[0]," "):t);if(dep)apt=dep[1];
+ if(need&&num&&(/сквок/.test(rest)||/^\D{0,3}\d{4}\D{0,3}$/.test(rest))){line(`${raw.trim()}, ${sign()}.`,1);if(num==need.v){need=null;head();return atc("правильно")}return atc(`неправильно, повторяю: ${need.n} ${need.v}`)}
+ if(O[step][0]=="sec"&&(t.startsWith("переключить")||t.includes(O[step][2].toLowerCase()))){const n=O[step][2],nx=O[step+1];apt=n;unit="Контроль";ph=4;step++;head();nxt();pilot(`на эшелоне, частота ${freq(n)}`);
+  return atc(`опознаны, следуйте по маршруту, ${nx[0]=="sec"?`при входе в район ${nx[2]} переходите на ${nx[2]}-Контроль, ${freq(nx[2])}`:"перед началом снижения запросите снижение"}`,nx[0]=="sec"?`перейду на ${nx[2]}-Контроль, ${freq(nx[2])}`:"запрошу снижение")}
+ const x=T.find(r=>r[1].test(t)),id=x?.[0];if(x?.[2])unit=x[2];
+ const l=leg();if(pl&&!["clr","wx"].includes(id))apt=pl[1];else if(l&&!dep&&!pl){if(["app","ldg","land"].includes(id)||/сниж/.test(t))apt=l[1];else if(["clr","start","push","taxi","line","to"].includes(id)&&ground)apt=l[0]}
+ if(id=="clr"&&!pl&&l)pl=["",l[1]];head();
+ const at=id=="wx"&&pl?pl[1]:apt,w=await metar(at),q=w.qnh||1013,r=rn(rwy(at,w)),v=!w.raw?"":w.dir==null?`ветер неустойчивый ${w.spd} узлов, `:`ветер ${w.dir} градусов ${w.spd} узлов, `;
+ const y=(!x||["rep","lvl","radio","line","taxi","land"].includes(id))&&E.find(r=>r[0].test(t));
+ if(y){if(y[1])unit=y[1];pilot(y[2]);return atc(y[3])}
+ if(!x){pilot(raw.trim());return atc("вас не понял. Скажите «помощь», и я подскажу, что можно спросить")}
+ const sid=id=="lvl"?(/сниж|ниже/.test(t)?"down":"up"):id,i=O.findIndex(s=>s[0]==sid);
+ if(i>step){pilot(raw.trim());return atc("отрицательно, по порядку: сначала "+(O[step][0]=="sec"?"связь с "+O[step][1]:O[step][1].toLowerCase()))}
+ if(id=="ga")step=O.findIndex(s=>s[0]=="app");else if(i==step&&!(id=="clr"&&(!pl||pl[1]==apt)))step=(i+1)%O.length;nxt();
+ if(id=="clr"){if(!pl||pl[1]==apt){pilot("прошу диспетчерское разрешение");return atc("сообщите аэродром назначения")}
+  const s=String(1000+Math.random()*6000|0).replace(/[89]/g,"2");pilot(`прошу диспетчерское разрешение до аэродрома ${name(pl[1])}`);need={v:s,n:"сквок"};sq=s;ph=1;
+  return atc(`разрешаю на ${name(pl[1])}, после взлета набирайте 5000 футов, сквок ${s}`,`на ${name(pl[1])}, 5000, сквок ${s}, разрешили`)}
+ if(id=="lvl"){const down=/сниж|ниже/.test(t),fl=num&&+num<=410,val=num?(fl?"эшелон "+num:num+" футов"):down?"5000 футов":"";pilot(down?"прошу снижение"+(num?" "+val:""):"прошу набор"+(num?" "+(fl?"эшелона "+num:val):""));
+  if(ground)return atc("вы на земле, изменение высоты не разрешаю");if(!val)return atc("сообщите запрашиваемый эшелон");if(+num>410&&+num<1000)return atc("эшелон выше 410 не разрешаю");if(!down&&num)fl=+num<=410?+num:0;
+  const hand=!down&&route.length?`, при входе в район ${route[0]} переходите на ${route[0]}-Контроль, ${freq(route[0])}`:"";return atc(`${down?"снижайтесь":"набирайте"} ${val}${down&&!fl?" по давлению "+q:""}${hand}`,`${down?"снижаюсь":"набираю"} ${val}${down&&!fl?" по давлению "+q:""}`)}
+ pilot(id=="wx"?x[3]+" "+name(at):x[3]);
+ const air=()=>atc("отрицательно, вы в воздухе"),gnd=()=>atc("отрицательно, вы на земле");
+ const A={
+  may:()=>atc(`MAYDAY принял, полоса ${r} свободна, посадку с любым курсом разрешаю, сообщите остаток топлива и людей на борту`),
+  pan:()=>atc("PAN принял, заход вне очереди, медицинскую службу вызвал","PAN, заход вне очереди"),
+  rep:()=>atc(last||"передачи не было"),
+  wx:()=>atc(w.raw?`${v}давление ${q}, рабочая полоса ${r}`:"информацию о погоде передать не могу, нет связи"),
+  radio:()=>atc("слышу вас на пять"),
+  land:()=>{ph=0;atc("заруливайте на стоянку","заруливаю на стоянку")},
+  start:()=>ground?(ph=2,atc(`запуск разрешаю, давление ${q}`,`запуск разрешили, давление ${q}`)):air(),
+  push:()=>ground?atc("буксировку разрешаю","буксировку разрешили"):air(),
+  taxi:()=>ground?(ph=3,atc(`предварительный полосы ${r} разрешаю`,`предварительный полосы ${r} разрешили`)):air(),
+  line:()=>!ground?air():ph<3?atc("отрицательно, сначала запросите предварительный"):atc(`исполнительный полосы ${r} разрешаю`,`исполнительный ${r} разрешили`),
+  to:()=>!ground?air():ph<3?atc("взлет запрещаю, вы не на исполнительном"):(ph=4,atc(`${v}полоса ${r}, взлет разрешаю`,`взлет разрешили, полоса ${r}`)),
+  ga:()=>atc("уходите по прямой, набирайте 4000 футов","ухожу по прямой, набираю 4000"),
+  app:()=>ground?gnd():(ph=5,atc(`разрешаю заход по ILS, полоса ${r}, давление ${q}`,`заход по ILS, полоса ${r}, давление ${q}, разрешили`)),
+  ldg:()=>ground?gnd():atc(`${v}полоса ${r}, посадку разрешаю`,`посадку разрешили, полоса ${r}`),
+  hi:()=>atc("добрый день, слушаю вас")};
+ A[id]()}
+b.onclick=()=>{document.body.classList.remove("menu");p.classList.add("on");sync();head();nxt();if(!$("dlog").children.length)atc("на связи, слушаю вас")};
+$("dx").onclick=()=>{p.classList.remove("on");try{speechSynthesis.cancel()}catch{}};
+$("dack").onclick=()=>{if(!back)return;line(`${low(back).replace(/^./,c=>c.toUpperCase())}, ${sign()}.`,1);if(need&&back.includes(need.v))need=null;back="";$("dack").hidden=true};
+let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)$("dmic").remove();else $("dmic").onclick=()=>{const r=new R();r.lang="ru-RU";r.onresult=e=>{$("din").value=e.results[0][0].transcript;send()};r.onerror=()=>line("Не расслышал, напишите текстом.");try{r.start()}catch{}};
+})();
+</script>
 </body></html>
