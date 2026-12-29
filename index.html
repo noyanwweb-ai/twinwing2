@@ -2649,7 +2649,7 @@ const rn=r=>/^\d/.test(r)?r.replace("L"," левая").replace("R"," права�
 const low=s=>s[0].toLowerCase()+s.slice(1);
 let unit="Вышка",back="";
 const pilot=t=>line(`${name(apt)}-${unit}, ${sign()}, ${t}.`,1);
-function atc(t,rb){nxt();last=t;back=rb||"";$("dack").hidden=!rb;const m=`${sign()}, ${name(apt)}-${unit}, ${t}.`;line(m);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m);u.lang="ru-RU";speechSynthesis.speak(u)}catch{}}
+function atc(t,rb){nxt();last=t;back=rb||"";$("dack").hidden=!rb;const m=`${sign()}, ${name(apt)}-${unit}, ${t}.`;line(m);}
 // [что сказал пилот, орган, его фраза по ФРО]
 const T=[
 ["may",/mayday|мейдей|пожар|отказ дв|разгерметиз/,"Подход","MAYDAY, MAYDAY, MAYDAY, аварийная обстановка, прошу экстренную посадку"],
@@ -2736,10 +2736,18 @@ async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");i
   hi:()=>atc("добрый день, слушаю вас")};
  A[id]()}
 b.onclick=()=>{document.body.classList.remove("menu");p.classList.add("on");sync();head();nxt();if(!$("dlog").children.length)atc("на связи, слушаю вас")};
-$("dx").onclick=()=>{p.classList.remove("on");try{speechSynthesis.cancel()}catch{}};
+$("dx").onclick=()=>{p.classList.remove("on")};
 $("dack").onclick=()=>{if(!back)return;line(`${low(back).replace(/^./,c=>c.toUpperCase())}, ${sign()}.`,1);if(need&&back.includes(need.v))need=null;back="";$("dack").hidden=true};
 let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)$("dmic").remove();else $("dmic").onclick=()=>{const r=new R();r.lang="ru-RU";r.onresult=e=>{$("din").value=e.results[0][0].transcript;send()};r.onerror=()=>line("Не расслышал, напишите текстом.");try{r.start()}catch{}};
 })();
+</script>
+<script>
+/* диспетчерская на весь экран */
+(()=>{const p=document.getElementById("dsp");if(!p)return;let was=false;
+const css={position:"fixed",top:"0",left:"0",right:"0",bottom:"0",width:"100%",height:"100dvh","max-width":"none","max-height":"none",margin:"0",border:"0","border-radius":"0",transform:"none",translate:"none","z-index":"2147483647",background:"#100c0a","box-shadow":"none","box-sizing":"border-box",padding:"env(safe-area-inset-top,0px) max(0px,calc(50% - 450px)) env(safe-area-inset-bottom,0px)"};
+new MutationObserver(()=>{const on=p.classList.contains("on");if(on===was)return;was=on;
+for(const k in css)on?p.style.setProperty(k,css[k],"important"):p.style.removeProperty(k);
+document.documentElement.style.overflow=on?"hidden":""}).observe(p,{attributes:true,attributeFilter:["class"]})})();
 </script>
 </body></html>
