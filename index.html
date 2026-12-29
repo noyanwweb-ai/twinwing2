@@ -922,7 +922,7 @@ window.roll=()=>{
   if(++i>(calm?0:16)){clearInterval(spin);b.hidden=!!S.act;b.onclick=()=>take(pickd.no);if(S.act)o.textContent+=" (сначала закройте активный рейс)"}},80);
 };
 const d0=draw;draw=function(){d0();extra()};
-addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||calm||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rip";if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.append(s);setTimeout(()=>s.remove(),500)});
+addEventListener("pointerdown",e=>{if(calm)return;const b=e.target.closest?.("button");if(!b||b.disabled)return;const s=document.createElement("i");s.setAttribute("aria-hidden","true");s.className="tapfx";s.style.cssText=`all:initial;position:fixed;left:${e.clientX-10}px;top:${e.clientY-10}px;width:20px;height:20px;border-radius:50%;background:#ff8a36;pointer-events:none;z-index:2147483647`;(b.closest("dialog[open]")||document.documentElement).append(s);s.animate([{opacity:.6,transform:"scale(1)"},{opacity:0,transform:"scale(5)"}],{duration:450,easing:"ease-out"});setTimeout(()=>s.remove(),450)},true);
 draw();
 })();
 </script>
@@ -2164,7 +2164,7 @@ function check(d){
  if(d.pax===0)w.push("Пассажиров 0");
  return w}
 function prep(img,W,clean){
- H=Math.round(img.height*W/img.width),c=document.createElement("canvas");c.width=W;c.height=H;
+ const H=Math.round(img.height*W/img.width),c=document.createElement("canvas");c.width=W;c.height=H;
  const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);
  const im=x.getImageData(0,0,W,H),p=im.data,b=new Uint8Array(W*H),kill=new Uint8Array(W*H);
  for(let i=0;i<b.length;i++)b[i]=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114<140;
@@ -2272,7 +2272,7 @@ document.addEventListener("change",async e=>{const el=e.target;if(el.id!="shot")
   window.twChk={...base,warn:check(d),key:[d.date,d.from,d.to,d.out,d.in].join("|"),vs:d.vs||0,min:air||total||0,voidWhy};
   if(voidWhy)window.twChk.warn.unshift("Обнулён: "+voidWhy);
   (document.getElementById("rfsbox")||out).innerHTML=window.twChkHtml(window.twChk);
- }catch(err){if(n==job){const m="Не получилось прочитать скриншот. Проверьте интернет и прикрепите его заново.";window.twChk={file:file.name+file.size,no,d:{},warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)}}
+ }catch(err){console.error(err);if(n==job){const m="Не получилось прочитать скриншот. Проверьте интернет и прикрепите его заново.";window.twChk={file:file.name+file.size,no,d:{},warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)}}
  finally{URL.revokeObjectURL(url)}});
 /* что сохранить в отчёт */
 window.twChkFor=file=>{const c=window.twChk;if(!file||!c)return null;const d=Object.fromEntries(Object.entries(c.d).filter(([,x])=>x!=null));return{d,warn:c.warn,key:c.key||""}};
@@ -2560,7 +2560,7 @@ html body #dsp button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
 html body #dsp button:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){cursor:pointer!important;text-align:center!important}
 html body #dtop:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex!important;align-items:center!important;gap:12px!important;padding:14px 16px!important;background:#ff7417!important;color:#1b1008!important}
 html body #dtop b:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:block!important;font-size:17px!important}html body #dtop small:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-weight:600!important;opacity:.75!important}html body #dtop div:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important}
-html body #dsp #dx:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:34px!important;height:34px!important;border-radius:50%!important;background:#0002!important;color:#1b1008!important}
+html body #dsp #dbg:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:34px!important;height:34px!important;border-radius:50%!important;background:#0002!important;color:#1b1008!important}
 html body #dlog:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){flex:1!important;overflow:auto!important;padding:12px 14px!important}
 html body #dlog p:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin:0 0 12px!important;padding:10px 14px!important;max-width:86%!important;width:fit-content!important;background:#221a15!important;border-radius:4px 18px 18px 18px!important}
 html body #dlog p.me:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:auto!important;background:#fff1e0!important;color:#1b1008!important;border-radius:18px 4px 18px 18px!important}
@@ -2594,7 +2594,7 @@ const $=i=>document.getElementById(i);
 let wx={},need=null,last="",ph=0,apt="FRA",cs="";
 const b=document.createElement("button");b.id="dbtn";b.innerHTML='<svg class="ni" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z"/></svg>Диспетчер';
 const p=document.createElement("div");p.id="dsp";
-p.innerHTML='<div id="dtop"><div><b id="dhead"></b><small id="dsub" style="color:#1b1008!important;opacity:1!important;-webkit-text-fill-color:#1b1008!important;font-size:13px!important"></small></div><button id="dx">✕</button></div><div id="drt" hidden></div><div id="dlog"></div><button id="dack" hidden>✓ Квитанция</button><div id="dask"><i>Где мы?</i><i>Какой маршрут?</i><i>Следующий сектор?</i><i>Сколько лететь?</i><i>Помощь</i></div><div id="dchips"><button></button></div><div id="dbar"><input id="din" placeholder="Ваш запрос"><button id="dmic">🎤</button><button id="dsend">➤</button></div>';
+p.innerHTML='<div id="dtop"><button id="dbg" aria-label="Меню">☰</button><div style="flex:1;margin-left:12px;text-align:left"><b id="dhead"></b><small id="dsub" style="color:#1b1008!important;opacity:1!important;-webkit-text-fill-color:#1b1008!important;font-size:13px!important"></small></div></div><div id="drt" hidden></div><div id="dlog"></div><button id="dack" hidden>✓ Квитанция</button><div id="dask"><i>Где мы?</i><i>Какой маршрут?</i><i>Следующий сектор?</i><i>Сколько лететь?</i><i>Помощь</i></div><div id="dchips"><button></button></div><div id="dbar"><input id="din" placeholder="Ваш запрос"><button id="dmic">🎤</button><button id="dsend">➤</button></div>';
 document.body.append(p);
 const menu=document.getElementById("n"),put=()=>{if(b.isConnected)return;const g=menu.querySelectorAll(".grp")[1];if(g){b.style.setProperty("--k",3);menu.insertBefore(b,g)}};
 new MutationObserver(put).observe(menu,{childList:true});put();
@@ -2736,9 +2736,9 @@ async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");i
   hi:()=>atc("добрый день, слушаю вас")};
  A[id]()}
 b.onclick=()=>{document.body.classList.remove("menu");p.classList.add("on");sync();head();nxt();if(!$("dlog").children.length)atc("на связи, слушаю вас")};
-$("dx").onclick=()=>{p.classList.remove("on")};
+$("dbg").onclick=e=>{e.stopPropagation();p.classList.remove("on");document.body.classList.add("menu")};
 $("dack").onclick=()=>{if(!back)return;line(`${low(back).replace(/^./,c=>c.toUpperCase())}, ${sign()}.`,1);if(need&&back.includes(need.v))need=null;back="";$("dack").hidden=true};
-let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;if(done==1){$("din").value="прибыл на гейт";send();return}if(done==2&&S.act){p.classList.remove("on");go(2);const f=$("shot");if(f){f.scrollIntoView({block:"center"});f.click()}return}const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
+let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;if(done==1){$("din").value="прибыл на гейт";send();return}if(done==2&&S.act){p.classList.remove("on");tab=2;draw();scrollTo(0,0);const f=$("shot");if(f){f.scrollIntoView({block:"center"});f.click()}return}const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)$("dmic").remove();else $("dmic").onclick=()=>{const r=new R();r.lang="ru-RU";r.onresult=e=>{$("din").value=e.results[0][0].transcript;send()};r.onerror=()=>line("Не расслышал, напишите текстом.");try{r.start()}catch{}};
 })();
 </script>
