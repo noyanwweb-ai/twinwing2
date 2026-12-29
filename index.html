@@ -922,7 +922,7 @@ window.roll=()=>{
   if(++i>(calm?0:16)){clearInterval(spin);b.hidden=!!S.act;b.onclick=()=>take(pickd.no);if(S.act)o.textContent+=" (сначала закройте активный рейс)"}},80);
 };
 const d0=draw;draw=function(){d0();extra()};
-addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||calm||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rip";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.append(s);setTimeout(()=>s.remove(),500)});
+addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||calm||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rip";if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.append(s);setTimeout(()=>s.remove(),500)});
 draw();
 })();
 </script>
@@ -1569,7 +1569,7 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body #cmd button:focus-visibl
 <script>
 (()=>{const off=document.body.appendChild(document.createElement('p'));off.id='off';off.setAttribute('role','status');off.textContent='Нет сети, данные могут быть старыми';
 const net=()=>off.hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
-addEventListener('pointerdown',e=>{const b=e.target.closest?.('#v button');if(!b)return;const r=b.getBoundingClientRect(),x=document.createElement('span');x.className='rip';x.style.left=e.clientX-r.left+'px';x.style.top=e.clientY-r.top+'px';b.append(x);setTimeout(()=>x.remove(),500);navigator.vibrate?.(8)});
+addEventListener('pointerdown',e=>{if(e.target.closest?.('#v button'))navigator.vibrate?.(8)});
 const c=document.body.appendChild(document.createElement('section'));c.id='cmd';c.hidden=true;c.innerHTML='<div><input placeholder="Куда перейти?" aria-label="Поиск раздела"><p style="margin:0"></p></div>';
 const q=c.querySelector('input'),l=c.querySelector('p');
 const draw=()=>{l.textContent='';[...document.querySelectorAll('#n button')].forEach((n,i)=>{const t=n.textContent.trim();if(!t.toLowerCase().includes(q.value.toLowerCase()))return;const b=document.createElement('button');b.textContent=t;b.onclick=()=>{c.hidden=true;go(i)};l.append(b)})};
@@ -2613,7 +2613,7 @@ const name=k=>(places().find(x=>x[1]==k)?.[0]||k).replace(/(^|[ -])[а-я]/g,c=>
 const sign=()=>cs||S.act?.no||"борт без номера";
 const head=()=>{$("dhead").textContent=name(apt)+"-"+unit;$("dsub").textContent=sign()+(leg()?" · "+name(leg()[0])+" → "+name(leg()[1]):"")};
 const leg=()=>{const f=S.act&&D.find(x=>x.no==S.act.no);return f?(f.back?[f.k,"FRA"]:["FRA",f.k]):null};
-const O=[["clr","Клиренс"],["start","Запуск"],["taxi","Руление"],["line","Исполнительный"],["to","Взлет"],["up","Набор"],["down","Снижение"],["app","Заход"],["ldg","Посадка"],["land","Освободил полосу"]];
+const O=[["clr","Клиренс"],["start","Запуск"],["taxi","Запросить руление"],["line","Исполнительный"],["to","Взлет"],["up","Набор"],["down","Снижение"],["app","Заход"],["ldg","Посадка"],["land","Освободил полосу"]];
 const ACC="Франкфурт,50,8.6;Мюнхен,48.3,11.8;Прага,50.1,14.3;Вена,48.1,16.6;Будапешт,47.4,19.3;Загреб,45.7,16;Белград,44.8,20.3;Бухарест,44.5,26;София,42.7,23.4;Афины,37.9,23.7;Стамбул,41,28.8;Анкара,40,32.7;Никосия,35,33.4;Бейрут,33.8,35.5;Тель-Авив,32,34.9;Амман,31.7,36;Каир,30.1,31.4;Джидда,21.7,39.2;Эр-Рияд,25,46.7;Багдад,33.3,44.2;Тегеран,35.7,51.3;Бахрейн,26.3,50.6;Эмираты,25.3,55.4;Карачи,25,67;Дели,28.6,77.1;Мумбаи,19.1,72.9;Янгон,16.9,96.1;Сингапур,1.4,104;Тбилиси,41.7,44.9;Баку,40.5,50;Варшава,52.2,21;Минск,53.9,28;Москва,55.6,37.3;Копенгаген,55.6,12.6;Стокгольм,59.7,17.9;Осло,60.2,11.1;Хельсинки,60.3,25;Амстердам,52.3,4.8;Брюссель,50.9,4.5;Лондон,51.5,-0.5;Шанвик,54,-20;Гандер,49,-54;Бостон,42.4,-71;Нью-Йорк,40.6,-73.8;Чикаго,42,-88;Денвер,39.8,-104.7;Лос-Анджелес,33.9,-118.4;Париж,49,2.5;Женева,46.2,6.1;Марсель,43.4,5.2;Рим,41.8,12.2;Милан,45.6,8.7;Барселона,41.3,2.1;Мадрид,40.5,-3.6;Касабланка,33.4,-7.6;Алжир,36.7,3.2;Тунис,36.9,10.2;Урумчи,43.9,87.5;Пекин,40,116.6;Токио,35.5,139.8".split(";").map(x=>{const[n,a,o]=x.split(",");return[n,+a,+o]});
 const xy=k=>k==="FRA"?[50,8.6]:P[D.findIndex(f=>f.k===k)];
 const ROUTES={"TLV":["Мюнхен","Вена","Будапешт","Белград","София","Афины","Никосия"],"DXB":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Багдад","Бахрейн"],"BEY":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Никосия"],"AMM":["Мюнхен","Вена","Будапешт","Белград","София","Афины","Никосия","Тель-Авив"],"CAI":["Мюнхен","Вена","Загреб","Белград","Афины"],"RUH":["Мюнхен","Вена","Загреб","Белград","Афины","Каир","Джидда"],"JED":["Мюнхен","Вена","Загреб","Белград","Афины","Каир"],"CMN":["Женева","Марсель","Барселона","Мадрид"],"GYD":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тбилиси"],"TUN":["Мюнхен","Милан","Рим"],"ALG":["Женева","Марсель"],"ESB":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул"],"AMS":["Маастрихт"],"LHR":["Брюссель"],"BER":["Бремен"],"FCO":["Мюнхен","Милан"],"GVA":["Цюрих"],"OSL":["Бремен","Копенгаген"],"ARN":["Бремен","Копенгаген"],"HEL":["Бремен","Копенгаген","Стокгольм","Таллин"],"WAW":["Прага"],"CDG":["Реймс"],"MAD":["Реймс","Бордо"],"BCN":["Женева","Марсель"],"MXP":["Цюрих"],"VIE":["Мюнхен"],"ZRH":["Карлсруэ"],"PRG":["Мюнхен"],"BUD":["Мюнхен","Вена"],"OTP":["Мюнхен","Вена","Будапешт"],"SOF":["Мюнхен","Вена","Будапешт","Белград"],"ATH":["Мюнхен","Вена","Загреб","Белград","Скопье"],"JFK":["Маастрихт","Лондон","Шаннон","Шанвик","Гандер","Монктон","Бостон"],"LAX":["Маастрихт","Шотландия","Рейкьявик","Гандер","Виннипег","Солт-Лейк"],"ORD":["Маастрихт","Лондон","Шаннон","Шанвик","Гандер","Монреаль","Торонто","Кливленд"],"DEL":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи"],"BOM":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи"],"HND":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Тбилиси","Баку","Алматы","Пекин","Инчхон"],"SIN":["Мюнхен","Вена","Будапешт","Бухарест","Стамбул","Анкара","Тегеран","Карачи","Дели","Янгон","Куала-Лумпур"]};
@@ -2621,7 +2621,7 @@ function sectors(l){const back=l[1]=="FRA",r=ROUTES[back?l[0]:l[1]]||[];return b
 const freq=n=>(118+([...n].reduce((s,c)=>s+c.charCodeAt(0),0)*7%760)*.025).toFixed(3);
 const BASE=O.slice();let route=[];
 const setRoute=l=>{route=l?sectors(l):[];O.length=0;O.push(...BASE.slice(0,6),...route.map(n=>["sec",n+"-Контроль "+freq(n),n]),...BASE.slice(6))};
-let step=0,flew="";const nxt=()=>{$("dchips").firstChild.textContent=(O[step][0]=="sec"?"Переключить: ":"Дальше: ")+O[step][1];strip()};
+let step=0,flew="",done=false;const nxt=()=>{$("dchips").firstChild.textContent=done==2?"Загрузить отчёт":done==1?"Прибыл на гейт":(O[step][0]=="sec"?"Переключить: ":"Дальше: ")+O[step][1];strip()};
 let sq="",fl=0;
 // где сейчас борт: 0 вылет, дальше секторы, последний аэродром прибытия
 const pos=()=>{const i=O.findIndex(x=>x[0]=="down");if(ph<4)return 0;if(step>i||step==0||ph==5)return route.length+1;return O.slice(0,step).filter(x=>x[0]=="sec").length};
@@ -2644,7 +2644,7 @@ function info(t){if(/^переключ/.test(t))return;const l=leg(),P=points(),
  if(/позывной|какой (у меня )?(рейс|борт|самол)|куда (мы )?(летим|лечу)|кто я/.test(t))return l?`вы ${sign()}, рейс ${name(l[0])}, ${name(l[1])}${S.act.sel!=null&&F[S.act.sel]?", борт "+F[S.act.sel][0]+", "+F[S.act.sel][1]:""}`:none;
  if(/кто (ты|вы)|как (тебя|вас) зовут/.test(t))return`диспетчер ${name(apt)}-${unit}, веду вас по всему маршруту`;
  if(/(как|ваши) дела|как ты/.test(t))return"всё спокойно, эфир чистый. Готов работать"}
-const sync=()=>{const l=leg(),k=l?S.act.no:"";if(k!==flew){flew=k;ph=0;step=0;need=null;sq="";fl=0;setRoute(l);if(l)apt=l[0]}};
+const sync=()=>{const l=leg(),k=l?S.act.no:"";if(k!==flew){flew=k;done=false;ph=0;step=0;need=null;sq="";fl=0;setRoute(l);if(l)apt=l[0]}};
 const rn=r=>/^\d/.test(r)?r.replace("L"," левая").replace("R"," правая").replace("C"," центральная"):r;
 const low=s=>s[0].toLowerCase()+s.slice(1);
 let unit="Вышка",back="";
@@ -2663,7 +2663,7 @@ const T=[
 ["push",/буксир|пуш/,"Руление","прошу буксировку"],
 ["line",/исполнительн|на полосу/,"Вышка","на предварительном, прошу исполнительный"],
 ["to",/взлет|взлететь/,"Вышка","на исполнительном, к взлету готов"],
-["taxi",/рул|предварительн/,"Руление","прошу предварительный"],
+["taxi",/рул|предварительн/,"Руление","прошу руление"],
 ["ga",/второй круг|ухожу|уход/,"Вышка","ухожу на второй круг"],
 ["app",/заход|подход|ils|илс/,"Подход","прошу заход на посадку"],
 ["ldg",/посадк|глиссад|шасси|сесть/,"Вышка","на глиссаде, шасси выпущены, к посадке готов"],
@@ -2696,7 +2696,7 @@ const E=[
 async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");if(!t)return;
  const c=raw.match(/\b(TW|AWT)[ -]?([A-Z]|\d{1,4})\b/i);if(c)cs=(c[1]+c[2]).toUpperCase();
  const rest=c?t.replace(c[0].toLowerCase(),""):t,num=(rest.match(/\d{2,5}/)||[])[0],from=t.match(/(^| )из ([а-я-]+)/),dep=from&&find(from[2]),ground=ph<4;
- sync();{const a=info(t);if(a){line(`${raw.trim().replace(/[?.!]+$/,"")}?`,1);return atc(a,back)}}let pl=find(from?t.replace(from[0]," "):t);if(dep)apt=dep[1];
+ sync();if(done==1&&/прибыл|доехал|на гейте|на стоянке/.test(t)){done=2;pilot("прибыл на гейт B12");return atc("принял, рейс завершён, загрузите отчёт")}{const a=info(t);if(a){line(`${raw.trim().replace(/[?.!]+$/,"")}?`,1);return atc(a,back)}}let pl=find(from?t.replace(from[0]," "):t);if(dep)apt=dep[1];
  if(need&&num&&(/сквок/.test(rest)||/^\D{0,3}\d{4}\D{0,3}$/.test(rest))){line(`${raw.trim()}, ${sign()}.`,1);if(num==need.v){need=null;head();return atc("правильно")}return atc(`неправильно, повторяю: ${need.n} ${need.v}`)}
  if(O[step][0]=="sec"&&(t.startsWith("переключить")||t.includes(O[step][2].toLowerCase()))){const n=O[step][2],nx=O[step+1];apt=n;unit="Контроль";ph=4;step++;head();nxt();pilot(`на эшелоне, частота ${freq(n)}`);
   return atc(`опознаны, следуйте по маршруту, ${nx[0]=="sec"?`при входе в район ${nx[2]} переходите на ${nx[2]}-Контроль, ${freq(nx[2])}`:"перед началом снижения запросите снижение"}`,nx[0]=="sec"?`перейду на ${nx[2]}-Контроль, ${freq(nx[2])}`:"запрошу снижение")}
@@ -2724,10 +2724,10 @@ async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");i
   rep:()=>atc(last||"передачи не было"),
   wx:()=>atc(w.raw?`${v}давление ${q}, рабочая полоса ${r}`:"информацию о погоде передать не могу, нет связи"),
   radio:()=>atc("слышу вас на пять"),
-  land:()=>{ph=0;atc("заруливайте на стоянку","заруливаю на стоянку")},
+  land:()=>{ph=0;done=leg()?1:0;atc(done?"заруливайте на гейт B12, о прибытии доложите":"заруливайте на стоянку",done?"заруливаю на гейт B12":"заруливаю на стоянку")},
   start:()=>ground?(ph=2,atc(`запуск разрешаю, давление ${q}`,`запуск разрешили, давление ${q}`)):air(),
   push:()=>ground?atc("буксировку разрешаю","буксировку разрешили"):air(),
-  taxi:()=>ground?(ph=3,atc(`предварительный полосы ${r} разрешаю`,`предварительный полосы ${r} разрешили`)):air(),
+  taxi:()=>ground?(ph=3,atc(`руление разрешаю, до предварительного старта полосы ${r}`,`рулю на предварительный полосы ${r}, разрешили`)):air(),
   line:()=>!ground?air():ph<3?atc("отрицательно, сначала запросите предварительный"):atc(`исполнительный полосы ${r} разрешаю`,`исполнительный ${r} разрешили`),
   to:()=>!ground?air():ph<3?atc("взлет запрещаю, вы не на исполнительном"):(ph=4,atc(`${v}полоса ${r}, взлет разрешаю`,`взлет разрешили, полоса ${r}`)),
   ga:()=>atc("уходите по прямой, набирайте 4000 футов","ухожу по прямой, набираю 4000"),
@@ -2738,7 +2738,7 @@ async function reply(raw){const t=raw.trim().toLowerCase().replace(/ё/g,"е");i
 b.onclick=()=>{document.body.classList.remove("menu");p.classList.add("on");sync();head();nxt();if(!$("dlog").children.length)atc("на связи, слушаю вас")};
 $("dx").onclick=()=>{p.classList.remove("on")};
 $("dack").onclick=()=>{if(!back)return;line(`${low(back).replace(/^./,c=>c.toUpperCase())}, ${sign()}.`,1);if(need&&back.includes(need.v))need=null;back="";$("dack").hidden=true};
-let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
+let queue=Promise.resolve();const send=()=>{const v=$("din").value;$("din").value="";queue=queue.then(()=>reply(v)).catch(()=>{})};$("dsend").onclick=send;$("dask").onclick=e=>{if(e.target.tagName=="I"){$("din").value=e.target.textContent;send()}};$("dchips").onclick=e=>{if(e.target.tagName!="BUTTON")return;if(done==1){$("din").value="прибыл на гейт";send();return}if(done==2&&S.act){p.classList.remove("on");go(2);const f=$("shot");if(f){f.scrollIntoView({block:"center"});f.click()}return}const s=O[step][0],l=leg(),east=l&&"TLV DXB BEY AMM CAI RUH JED GYD ESB DEL BOM SIN HND BUD OTP SOF ATH VIE PRG WAW HEL".includes(l[1]);$("din").value=s=="sec"?"переключить":s=="up"?"набор эшелон "+(east?350:360):s=="clr"&&!l?"клиренс":O[step][1];if(s=="clr"&&!l){$("din").value="клиренс до ";$("din").focus()}else send()};$("din").onkeydown=e=>e.key=="Enter"&&send();
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)$("dmic").remove();else $("dmic").onclick=()=>{const r=new R();r.lang="ru-RU";r.onresult=e=>{$("din").value=e.results[0][0].transcript;send()};r.onerror=()=>line("Не расслышал, напишите текстом.");try{r.start()}catch{}};
 })();
 </script>
