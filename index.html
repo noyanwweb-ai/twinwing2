@@ -2272,10 +2272,11 @@ document.addEventListener("change",async e=>{const el=e.target;if(el.id!="shot")
   const {d,text}=got,base={file:file.name+file.size,no,d};
   const fail=m=>{window.twChk={...base,warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)};
   if(Object.values(d).filter(v=>v!=null).length<6||!/LANDING (SPEED|V)/.test(text))return fail("Отчёт не распознан. Нужен чёткий скрин FLIGHT REPORT целиком.");
+  const rs=window.twRs?.();
   const {air,total}=times(d),noLand=d.vs==null&&d.ldgSpd==null;
-  const voidWhy=isDup(d)?"такой отчёт уже сдавали":noLand?"нет данных посадки":total!=null&&total<30?`полёт ${total} мин, нужно не меньше 30`:"";
-  if(!voidWhy&&(!(d.vs>0&&d.vs<3000)||!(total>0&&total<1500)))return fail(`Не читается ${d.vs>0&&d.vs<3000?"время полёта":"посадочная V/S"}. Сделайте скрин чётче и прикрепите заново.`);
-  window.twChk={...base,warn:check(d),key:[d.date,d.from,d.to,d.out,d.in].join("|"),vs:d.vs||0,min:air||total||0,voidWhy};
+  const voidWhy=isDup(d)?"такой отчёт уже сдавали":noLand?"нет данных посадки":!rs&&total!=null&&total<30?`полёт ${total} мин, нужно не меньше 30`:"";
+  if(!voidWhy&&(!(d.vs>0&&d.vs<3000)||!rs&&!(total>0&&total<1500)))return fail(`Не читается ${d.vs>0&&d.vs<3000?"время полёта":"посадочная V/S"}. Сделайте скрин чётче и прикрепите заново.`);
+  window.twChk={...base,warn:[...(rs?["Был перезаход: начислено плановое время"]:[]),...check(d)],key:[d.date,d.from,d.to,d.out,d.in].join("|"),vs:d.vs||0,min:rs?Math.round(est(fl())):air||total||0,voidWhy};
   if(voidWhy)window.twChk.warn.unshift("Обнулён: "+voidWhy);
   (document.getElementById("rfsbox")||out).innerHTML=window.twChkHtml(window.twChk);
  }catch(err){console.error(err);if(n==job){const m="Не получилось прочитать скриншот. Проверьте интернет и прикрепите его заново.";window.twChk={file:file.name+file.size,no,d:{},warn:[m],unread:m};out.innerHTML=box(`<p class="o">${m}</p>`)}}
@@ -2757,5 +2758,17 @@ const css={position:"fixed",top:"0",left:"0",right:"0",bottom:"0",width:"100%",h
 new MutationObserver(()=>{const on=p.classList.contains("on");if(on===was)return;was=on;
 for(const k in css)on?p.style.setProperty(k,css[k],"important"):p.style.removeProperty(k);
 document.documentElement.style.overflow=on?"hidden":""}).observe(p,{attributes:true,attributeFilter:["class"]})})();
+</script>
+<script>
+/* перезаход: игра восстановила полёт из автосохранения, время на скрине неполное */
+(()=>{const left=()=>{const a=S.act,t=a&&(a.t0||a.at);return t?Math.ceil(est(fl())*.8-((a.t1||Date.now())-t)/60000):null};
+window.twRs=()=>!!S.act?.rs&&left()!=null&&left()<=0;
+const add=()=>{if(S.act&&!S.act.t0&&!S.act.at){S.act.at=Date.now();save()}
+const f=document.getElementById("shot");if(f&&S.act&&!document.getElementById("rs9"))f.insertAdjacentHTML("beforebegin",`<label style="display:block;margin:8px 0"><input id="rs9" type="checkbox" style="width:auto;margin-right:8px"${S.act.rs?" checked":""}>Был перезаход (автосохранение)</label><small id="rs9m" style="display:block"></small>`)};
+document.addEventListener("change",e=>{if(e.target.id!="rs9")return;const on=e.target.checked,l=left(),m=document.getElementById("rs9m");
+if(on&&(l==null||l>0)){e.target.checked=false;m.textContent="Пока нельзя: подождите ещё "+l+" мин с начала рейса.";return}
+S.act.rs=on;save();m.textContent=on?"Начислим плановое время рейса, отчёт увидит админ.":"";
+const f=document.getElementById("shot");if(f?.files[0])f.dispatchEvent(new Event("change",{bubbles:true}))});
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add()})();
 </script>
 </body></html>
