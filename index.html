@@ -187,7 +187,7 @@ if(localStorage.twErr)twWhy(localStorage.twErr);
 <script>(()=>{const e=document.getElementById("splash"),d=new Date();if(!e||!(d.getMonth()==11&&d.getDate()>14||d.getMonth()==0&&d.getDate()<15))return;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,year=d.getFullYear()+(d.getMonth()==11?1:0);
 e.classList.add("ny");e.dataset.hold=4220;
-e.insertAdjacentHTML("beforeend",'<div class="ver"><small>Версия</small><span>New Year 1.0.1</span></div><div class="fb" aria-label="С Новым годом!"></div>');
+e.insertAdjacentHTML("beforeend",'<div class="ver"><small>Версия</small><span>ARF 1.0.2</span></div><div class="fb" aria-label="С Новым годом!"></div>');
 for(let i=0;i<34;i++){const f=document.createElement("s");f.style.cssText=`left:${Math.random()*100}%;animation-duration:${2.5+Math.random()*3}s;animation-delay:-${Math.random()*5}s;opacity:${.35+Math.random()*.6}`;e.append(f)}
 const fb=e.querySelector(".fb"),h=(c,t)=>`<i class="${c}"><em>${t}</em></i>`,still=(c,t)=>{c.dataset.v=t;c.innerHTML=h("up",t)+h("dn",t)};
 const flip=(c,t,ms)=>{const o=c.dataset.v;c.dataset.v=t;c.style.setProperty("--d",ms/2+"ms");c.innerHTML=h("up",t)+h("dn",o)+h("up fa",o)+h("dn fc",t)};
