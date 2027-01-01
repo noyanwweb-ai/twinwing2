@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><style>@layer twfix,gold,studio27;@layer twfix{html{scroll-behavior:auto!important;overflow-x:clip!important;overflow-y:auto!important;height:auto!important}body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important}html,body,#v{overflow-anchor:none!important}#v .tk,#v .pl13{content-visibility:visible!important}#v .c:not(.tk):not(.cc){animation:none!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ru"><head><style>@layer twfix,gold,studio27;@layer twfix{#v #tws,#v #tws *{color:#f5ecd7!important;-webkit-text-fill-color:#f5ecd7!important;text-shadow:none!important}#v #tws .n,#v #tws .t{color:#ff9a3d!important;-webkit-text-fill-color:#ff9a3d!important}html{scroll-behavior:auto!important;overflow-x:clip!important;overflow-y:auto!important;height:auto!important}body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important}html,body,#v{overflow-anchor:none!important}#v .tk,#v .pl13{content-visibility:visible!important}#v .c:not(.tk):not(.cc){animation:none!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d15'/%3E%3Cpath d='M4 9l7 15 5-10 5 10 7-15h-5l-2 6-5-9-5 9-2-6z' fill='%2344e4c4'/%3E%3C/svg%3E"><script>window.twFrame=f=>{let q=0;return()=>{if(!q)q=requestAnimationFrame(()=>{q=0;f()})}}</script>
 <script>
 // ВСТАВЬТЕ СЮДА firebaseConfig из консоли Firebase
@@ -3186,4 +3186,41 @@ html:not(#a):not(#b):not(#c):not(#d) body #bar2 *{color:#d8d0ba!important}
 html:not(#a):not(#b):not(#c):not(#d) body #v h3{color:#e9c47c!important}
 }
 </style>
+<style>#v #tws{margin:0 0 12px;padding:18px;border-radius:24px;background:#11271f;border:1px solid #ffffff1f}
+#v #tws .h{display:flex;align-items:center;justify-content:space-between}
+#v #tws .n{font:800 64px/1 'Golos Text',sans-serif}
+#v #tws .t{font:800 18px/1.3 'Golos Text',sans-serif}
+#v #tws .h svg{width:96px;height:112px;overflow:visible!important;border-radius:0!important;filter:drop-shadow(0 0 16px #ff7a1a99)}
+#v #tws.off svg{filter:grayscale(1) opacity(.45)}
+#v #tws .w{display:grid;grid-template-columns:repeat(7,1fr);margin:16px 0 14px}
+#v #tws .w span{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px 'Golos Text',sans-serif}
+#v #tws .w i{width:34px;height:34px;border-radius:50%;box-sizing:border-box;background:#ffffff14;display:grid;place-items:center;font-style:normal;font-size:18px}
+#v #tws .w .on i{background:#ff8a3d33;border:2px solid #ff8a3d}
+#v #tws .w .now i{border:2px dashed #ff8a3d}#v #tws .w .now.on i{border-style:solid;box-shadow:0 0 12px #ff8a3d}
+#v #tws p{margin:0;padding-top:12px;border-top:1px solid #ffffff1f;font:600 14px/1.35 'Golos Text',sans-serif}</style>
+<script>
+/* Серия: дни подряд с принятым отчётом, сутки по Москве */
+(()=>{
+const DAY=864e5,num=t=>Math.floor((t+108e5)/DAY),bonus=n=>Math.min(n-1,7)*5+(n%7?0:50);
+function calc(days){let run=0,prev,pts=0;[...new Set(days)].sort((a,b)=>a-b).forEach(d=>{run=d-1===prev?run+1:1;prev=d;pts+=bonus(run)});return{pts,run:prev>=num(Date.now())-1?run:0}}
+const at=x=>x.t1||x.at||(x.day?Date.parse(x.day)+432e5:0),good=x=>x.s==1&&at(x)>=TW_START;
+const base=twScore;
+twScore=list=>{const g=base(list),u={};list.filter(good).forEach(x=>(u[x.uid]||(u[x.uid]=[])).push(num(at(x))));for(const k in u)g[k].pts+=calc(u[k]).pts;return g};
+function mine(){const all=new Map(),local=new Set(S.log.map(x=>x.id).filter(Boolean));
+TWR.forEach(x=>{if(local.has(x.id)||S.vk&&(x.uid=="vk"+S.vk.id||x.uid==S.vk.id))all.set(x.id,x)});
+S.log.forEach(x=>{if(!x.id||!all.has(x.id))all.set(x.id||x,x)});
+return [...all.values()].filter(good).map(x=>num(at(x)))}
+function tick(){const days=mine(),c=calc(days),old=S.stk||0;
+if(c.pts!=old){S.stk=c.pts;S.pts=(S.pts||0)+c.pts-old;set();if(c.pts>old)setTimeout(()=>fx("Серия: "+c.run+" дн. 🔥","Бонус +"+(c.pts-old)+" баллов"),2500)}
+const v=document.getElementById("v"),b=v.querySelector(".bento");let e=document.getElementById("tws");
+if(tab!=0||!b){e?.remove();return}
+const today=num(Date.now()),done=days.includes(today),set7=new Set(days);
+const note=done?"Сегодня засчитано. Завтра +"+bonus(c.run+1)+" баллов":c.run?"Слетай сегодня, чтобы огонь не погас: +"+bonus(c.run+1)+" баллов":"Слетай сегодня и зажги огонь";
+const html=`<div class="h"><div><div class="n">${c.run}</div><div class="t">дней в серии</div></div><svg viewBox="0 0 96 112" aria-hidden="true"><path fill="#ff6a13" d="M50 2C56 24 88 40 88 72c0 24-18 38-40 38S8 96 8 72c0-16 8-28 18-36 0 10 4 16 10 18C32 32 40 14 50 2Z"/><path fill="#ffc531" d="M50 48c4 14 22 22 22 40 0 13-11 21-24 21S24 101 24 88c0-10 6-18 12-22 0 6 3 10 7 11-2-12 2-21 7-29Z"/></svg></div><div class="w">${[6,5,4,3,2,1,0].map(i=>`<span class="${set7.has(today-i)?"on":""} ${i?"":"now"}"><i>${set7.has(today-i)?"🔥":""}</i>${["чт","пт","сб","вс","пн","вт","ср"][(today-i)%7]}</span>`).join("")}</div><p>${note}</p>`;
+if(!e){e=document.createElement("div");e.id="tws"}
+e.className=c.run?"":"off";if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=html}
+if(e.nextElementSibling!==b)b.before(e)}
+new MutationObserver(twFrame(tick)).observe(document.getElementById("v"),{childList:true,subtree:true});
+setInterval(tick,30000);tick()})();
+</script>
 </body></html>
