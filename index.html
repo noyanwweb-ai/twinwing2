@@ -3399,4 +3399,23 @@ let tries=0;const wait=setInterval(()=>{if(land||++tries>60){clearInterval(wait)
 if(tab==6)draw();
 })();
 </script>
+<script>
+/* облачный профиль: очки, журнал и настройки в profiles/vk<ID> */
+(()=>{const SKIP=["vk","cid","name","adm","myAva"];
+const pack=()=>JSON.stringify(Object.fromEntries(Object.entries(S).filter(([k])=>!SKIP.includes(k)).sort(([a],[b])=>a<b?-1:1)));
+const t=setInterval(()=>{const u=window.firebase?.apps?.length&&firebase.auth().currentUser;
+if(!S.vk||!u||u.uid!="vk"+S.vk.id)return;clearInterval(t);
+const ref=firebase.firestore().doc("profiles/"+u.uid),KEY="twBase_"+u.uid;let ready=false;
+const push=()=>{const j=pack();if(j==localStorage[KEY])return;localStorage[KEY]=j;ref.set({j,at:Date.now()}).catch(e=>{delete localStorage[KEY];console.warn("profile",e)})};
+const fail=e=>twWhy("профиль не синхронизируется: "+(e.code||e.message));
+ref.onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache||d.metadata.hasPendingWrites)return;
+ if(d.exists){const c=JSON.parse(d.data().j),base=localStorage[KEY],dirty=!base||pack()!=base;
+  if(ready&&d.data().j==base)return;
+  const out=dirty?(base?{...c,...JSON.parse(pack())}:{...JSON.parse(pack()),...c}):c;
+  if(dirty){const ids=new Set((out.log||[]).map(x=>x.id));out.log=[...(out.log||[]),...[...(c.log||[]),...S.log].filter(x=>x.id&&!ids.has(x.id)&&ids.add(x.id))];
+   if(!base)for(const k of["pts","fer","stk"])out[k]=Math.max(S[k]||0,c[k]||0)}
+  localStorage[KEY]=d.data().j;Object.assign(S,out);set()}
+ ready=true;push()},fail);
+setInterval(()=>{if(ready)push()},3000)},1000)})();
+</script>
 </body></html>
